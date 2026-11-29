@@ -12,7 +12,7 @@
    PICTURE: 화면 전체가 WebGL 무대, 리모컨은 시청 위치(약 1m)에서 손에 든 자세로 떠 있음
    COLOUR and TYPE: 스튜디오 그레이, 파란 강조 #3D8BFF / Noto Sans KR
    LAYOUT: 상단 비움, 시점 칩 줄 + 하단 도크, 설정·상태는 아래에서 올라오는 시트 */
-:root{color-scheme:light dark;--bg:light-dark(#d7d8da,#1b1c1e);--ink:light-dark(#15181c,#eceef0);--ink2:light-dark(#5b626a,#9aa0a8);--panel:light-dark(#f4f5f6,#202327);--panel2:light-dark(#ffffff,#2a2e33);--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));--blu:#3D8BFF;--hl:light-dark(rgba(61,139,255,.1),rgba(61,139,255,.18));--dockH:76px;--chipH:60px}
+:root{color-scheme:light dark;--bg:light-dark(#d7d8da,#1b1c1e);--ink:light-dark(#15181c,#eceef0);--ink2:light-dark(#5b626a,#9aa0a8);--panel:light-dark(#f4f5f6,#202327);--panel2:light-dark(#ffffff,#2a2e33);--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));--blu:#3D8BFF;--hl:light-dark(rgba(61,139,255,.1),rgba(61,139,255,.18));--dockH:76px;--chipH:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -22,11 +22,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR"
 #stage canvas:active{cursor:grabbing}
 button,.up{appearance:none;font:500 16px "Noto Sans KR",sans-serif;color:var(--ink);cursor:pointer;position:relative}
 button:focus-visible,.up:focus-within{outline:2px solid var(--blu);outline-offset:2px}
-/* 시점 칩 줄 */
-#views{position:fixed;left:0;right:0;bottom:var(--dockH);z-index:12;display:flex;gap:8px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
-#views::-webkit-scrollbar{display:none}
-#views button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px)}
-#views button.on{background:var(--blu);border-color:var(--blu);color:#fff}
 /* 하단 도크 */
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:13;display:flex;align-items:stretch;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 #dock .brand{flex:0 0 auto;align-self:center;font-size:16px;font-weight:600;line-height:1.25;padding:0 6px}
@@ -74,13 +69,7 @@ input[type=range]{width:160px;accent-color:var(--blu)}
 <div id="stage"></div>
 <div id="load">3D 모델 불러오는 중…</div>
 <div class="toast" id="toast" aria-live="polite"></div>
-<div class="hint" id="hint">드래그로 돌려 보기 · 리모컨 버튼을 눌러 TV를 조작</div>
 
-<div id="views" role="toolbar" aria-label="시점">
- <button data-view="op1">조작 시점1</button><button data-view="hero">3/4</button><button data-view="front">정면</button><button data-view="side">측면</button><button data-view="back">후면</button>
- <button data-view="stand">스탠드</button><button data-view="standSide">스탠드 옆</button><button data-view="standBack">스탠드 뒤</button>
- <button data-view="ports">단자</button><button data-view="cables">케이블 경로</button><button data-view="remote">리모컨</button><button data-view="remoteSide">리모컨 옆</button>
-</div>
 
 <nav id="dock" aria-label="TV 조작">
  <div class="brand">Micro RGB<small>RH95 · 2026</small></div>
@@ -647,15 +636,15 @@ remote.rotation.order='XYZ';
 function layoutOp1(s){
  if(!s)return;curS=s;
  const el=renderer.domElement,H=el.clientHeight||innerHeight;
- const dH=document.getElementById('dock').offsetHeight,cH=document.getElementById('views').offsetHeight;
+ const dH=document.getElementById('dock').offsetHeight,cH=0;
  const f=Math.max(0.45,(H-dH-cH)/H);                       /* 도크 위로 보이는 높이 비율 */
  const t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tv=t*f,th=t*camera.aspect;
  const cy=s.lift+s.h/2;
- const D=Math.max(s.h/(0.44*2*tv),s.w/(0.9*2*th));          /* TV가 위쪽 약 46%, 가로 90% 안에 */
- const dr=RL/(0.36*2*tv);                                    /* 리모컨이 아래쪽 약 36% 높이 */
+ const D=Math.max(s.h/(0.30*2*tv),s.w/(0.92*2*th));         /* TV 전체: 위쪽 약 32% 높이, 가로 92% 안에 */
+ const dr=RL*0.93/(0.54*2*tv);                               /* 리모컨: 아래쪽 약 58% 높이로 크게 */
  const rot=new THREE.Euler(-OP.pitch,0,0);
- const tvL=new THREE.Vector3(0,0.40*D*tv,-D).applyEuler(rot);
- const rmL=new THREE.Vector3(0,-0.52*dr*tv,-dr).applyEuler(rot);
+ const tvL=new THREE.Vector3(0,0.60*D*tv,-D).applyEuler(rot);
+ const rmL=new THREE.Vector3(0,-0.30*dr*tv,-dr).applyEuler(rot);
  OP.cam.set(0,cy,0).sub(tvL);
  OP.tgt.copy(OP.cam).add(new THREE.Vector3(0,0,-D).applyEuler(rot));
  remote.position.copy(OP.cam).add(rmL);
@@ -726,7 +715,7 @@ document.getElementById('file').onchange=e=>{
  if(f.type.startsWith('video')){const v=document.createElement('video');v.src=url;v.loop=true;v.muted=true;v.playsInline=true;v.play().catch(()=>{});tex.user=fit(new THREE.VideoTexture(v));setScreen('user')}
  else tex.user=fit(loader.load(url,()=>setScreen('user')));
 };
-renderer.domElement.addEventListener('pointerdown',()=>{tween=null;document.getElementById('hint').style.opacity=0});
+renderer.domElement.addEventListener('pointerdown',()=>{tween=null});
 /* 시트: 한 번에 하나만, 같은 버튼을 다시 누르면 닫힘 */
 function openSheet(id){
  document.querySelectorAll('.sheet').forEach(sh=>sh.hidden=sh.id!==id||!sh.hidden);
@@ -740,7 +729,7 @@ remote.addEventListener('press',e=>{
 });
 
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;
- const dH=document.getElementById('dock').offsetHeight,cH=document.getElementById('views').offsetHeight;
+ const dH=document.getElementById('dock').offsetHeight,cH=0;
  document.documentElement.style.setProperty('--dockH',dH+'px');document.documentElement.style.setProperty('--chipH',cH+'px');
  renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?46:32;camera.setViewOffset(w,h,0,(dH+cH)/2,w,h);camera.updateProjectionMatrix();
  if(typeof layoutOp1==='function'&&curS){layoutOp1(curS);renderer.shadowMap.needsUpdate=true;if(curView==='op1'&&!tween){camera.position.copy(OP.cam);controls.target.copy(OP.tgt)}}}
