@@ -382,6 +382,28 @@ body.mA #v3d{bottom:var(--dockH)} /* 3D가 도크 뒤로 가려지지 않게 */
 body:not(.mA) #dock3d .opv{display:none}
 #dock3d .tools{justify-content:flex-start}
 @media (min-width:900px){#dock3d .tools{justify-content:center}}
+
+#deco h3{margin:6px 0 2px;font-size:16px;font-weight:700}
+#deco h3 small{font-weight:400;color:var(--ink2);margin-left:6px;font-size:15px}
+#deco #partWrap{margin-bottom:8px}
+#deco .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#deco .chips.scroll::-webkit-scrollbar{display:none}
+#deco .chips.scroll button{flex:0 0 auto}
+#deco #catList button{background:transparent}
+#deco #catList button.on{background:var(--ink);border-color:var(--ink);color:var(--panel2)}
+#deco i.pat{display:inline-block;width:22px;height:22px;border-radius:50%;margin-right:8px;vertical-align:middle;border:1px solid var(--line)}
+#deco #patList button{display:inline-flex;align-items:center}
+#deco .cw{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+#deco .cw button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:72px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px;text-align:left}
+#deco .cw button.on{border-color:var(--blu);outline:2px solid var(--blu)}
+#deco .cw .dots{display:flex;gap:4px}
+#deco .cw .dots i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+#deco .cw b{font-weight:500}
+#deco .tabs{overflow-x:auto;scrollbar-width:none}
+#deco .tabs::-webkit-scrollbar{display:none}
+#deco .tabs button{flex:0 0 auto}
+@media(max-width:640px){#deco .sh{flex-wrap:wrap}#deco .tabs{order:3;flex-basis:100%;justify-content:flex-start}}
+#deco .note{white-space:normal;overflow:visible;text-overflow:clip}
 </style>
 </head>
 <body>
@@ -422,21 +444,37 @@ body:not(.mA) #dock3d .opv{display:none}
   <div id="bdock" class="bdock"></div>
 </section>
 <section id="deco" class="ui3d sheet3d" hidden aria-label="CMF">
-  <div class="sh"><h2>CMF</h2><div class="tabs" role="tablist"><button data-tab="snd" class="on">소리</button><button data-tab="lit">조명</button><button data-tab="mat">소재·색상</button></div><button data-d="deco">닫기</button></div>
+  <div class="sh"><h2>CMF</h2><div class="tabs" role="tablist"><button data-tab="mat" class="on">소재·색상</button><button data-tab="fin">표면·텍스처</button><button data-tab="cw">컬러웨이</button><button data-tab="lit">조명</button><button data-tab="snd">소리</button></div><button data-d="deco">닫기</button></div>
+  <div id="partWrap"><h3>파트 <small id="partTxt"></small></h3><div class="chips scroll" id="partList"></div></div>
+  <div data-pane="mat" class="pane">
+   <h3>소재 <small id="matTxt"></small></h3>
+   <div class="chips" id="catList"></div>
+   <div class="chips" id="matList"></div>
+   <h3>색상 <small id="colTxt"></small></h3>
+   <div class="chips sws" id="colList"></div>
+   <div class="row"><label class="pick">직접 고르기 <input type="color" id="colPick" value="#b5b8ba"></label><button id="partReset" class="chip">이 파트 원래대로</button><button id="allReset" class="chip">전체 원래대로</button></div>
+  </div>
+  <div data-pane="fin" class="pane" hidden>
+   <h3>표면처리 <small id="finTxt"></small></h3>
+   <div class="chips" id="finList"></div>
+   <h3>텍스처 <small id="patTxt"></small></h3>
+   <div class="chips" id="patList"></div>
+   <div id="pat2"></div>
+   <h3>세부 조정</h3>
+   <div id="sliders" class="pane"></div>
+  </div>
+  <div data-pane="cw" class="pane" hidden>
+   <p class="note">전면 패널 · 옆판 · 상판 · 도어 유리 링 · 도어 프레임이 한 번에 바뀝니다. 드럼·개스킷·세제함은 그대로 둡니다.</p>
+   <div class="cw" id="cwList"></div>
+  </div>
+  <div data-pane="lit" class="pane" hidden><div class="chips" id="litList"></div></div>
   <div data-pane="snd" class="pane">
    <label class="sl"><span>기계 소리 <small>모터·드럼·물·펌프</small></span><input type="range" min="0" max="100" value="60" data-vol="mach"><b>60</b></label>
    <label class="sl"><span>버튼음 <small>삑 소리·알림음</small></span><input type="range" min="0" max="100" value="60" data-vol="beep"><b>60</b></label>
    <label class="sl"><span>음성 안내</span><input type="range" min="0" max="100" value="60" data-vol="voice"><b>60</b></label>
    <p class="note">휴대폰 무음 모드에서는 소리가 나지 않을 수 있어요. 화면을 한 번 누르면 소리가 시작돼요.</p>
   </div>
-  <div data-pane="lit" class="pane" hidden><div class="chips" id="litList"></div></div>
-  <div data-pane="mat" class="pane" hidden>
-   <h3>파트</h3><div class="chips" id="partList"></div>
-   <h3>소재</h3><div class="chips" id="matList"></div>
-   <h3>색상</h3><div class="chips sws" id="colList"></div>
-   <div class="row"><label class="pick">직접 고르기 <input type="color" id="colPick" value="#b5b8ba"></label><button id="partReset" class="chip">이 파트 원래대로</button><button id="allReset" class="chip">전체 원래대로</button></div>
-  </div>
-</section>
+  </section>
 <div id="load3d">3D 모델을 준비하고 있어요…</div>
 <script>/* 3D-BRIDGE: 3D를 불러오지 못하면 기존 2D 화면으로 */setTimeout(function(){if(!window.__3dReady){var l=document.getElementById('load3d');if(l)l.remove()}},15000)</script>
 
@@ -1795,43 +1833,219 @@ function soundUpdate(dt,now,k){
  const lk=!S.door&&!!(window.doorBlock&&doorBlock());if(lk!==prevLock){burst(AU.white,'highpass',2600,.22,.035);prevLock=lk}
 }
 
-/* ---------- 파트별 소재·색상 ---------- */
-const MATS={
- hair:{name:'헤어라인 금속',metalness:.88,roughness:.42,anis:.75,brush:1},
- mmetal:{name:'무광 금속',metalness:.85,roughness:.55},
- gmetal:{name:'유광 금속',metalness:1,roughness:.14},
- mpaint:{name:'무광 도장',metalness:.05,roughness:.68},
- gpaint:{name:'유광 도장',metalness:.05,roughness:.3,cc:1,ccr:.05},
- pearl:{name:'펄 도장',metalness:.25,roughness:.35,cc:.8,ccr:.1,irid:.7},
- glass:{name:'글라스',metalness:0,roughness:.06,cc:.8,ccr:.03},
- plastic:{name:'플라스틱',metalness:0,roughness:.5},
- rubber:{name:'고무',metalness:0,roughness:.9}
+/* ---------- 파트별 CMF (청소기 시뮬레이터 CMF 메뉴 방식) ---------- */
+// 표면처리: 거칠기·클리어코트 + 미세 효과(fx) 1 헤어라인 2 샌드블라스트 3 펄 4 스핀(동심원) 5 메탈릭 플레이크
+const FIN={
+ mirror:{name:'미러',rough:.03,coat:0,fx:0,amt:0},
+ gloss:{name:'유광',rough:.12,coat:.8,fx:0,amt:0},
+ satin:{name:'새틴',rough:.34,coat:.15,fx:0,amt:0},
+ matte:{name:'무광',rough:.66,coat:0,fx:0,amt:0},
+ soft:{name:'소프트터치',rough:.9,coat:0,fx:0,amt:0},
+ hairline:{name:'헤어라인',rough:.4,coat:0,fx:1,amt:.6},
+ blast:{name:'샌드블라스트',rough:.46,coat:0,fx:2,amt:.6},
+ spun:{name:'스핀(동심원)',rough:.24,coat:0,fx:4,amt:.6},
+ pearl:{name:'펄',rough:.3,coat:.8,fx:3,amt:.7},
+ flake:{name:'메탈릭 플레이크',rough:.3,coat:.9,fx:5,amt:.6}
 };
-const COLS=[['#B5B8BA','실버'],['#5E6266','다크스틸'],['#BDB6AA','그레이지'],['#2B2D30','블랙'],['#E8E6E1','화이트'],['#D6CBB8','새틴 베이지'],['#2E3A52','네이비'],['#9AAA97','세이지'],['#D9826B','코랄'],['#C9B48A','샴페인 골드'],['#8B9196','라이트 그레이'],['#020203','글라스 블랙']];
+// 텍스처(패턴): 기본 크기(mm/한 칸)·강도·색 섞임·요철
+const PAT={
+ none:{name:'없음',scale:20,amt:0,mix:0,bump:0},
+ knurl:{name:'널링',scale:6,amt:.8,mix:.25,bump:1},
+ carbon:{name:'카본 트윌',scale:14,amt:.8,mix:1,bump:.35},
+ wood:{name:'우드 그레인',scale:220,amt:.85,mix:1,bump:.25},
+ leather:{name:'가죽 그레인',scale:16,amt:.75,mix:.6,bump:.8},
+ fabric:{name:'패브릭 직조',scale:6,amt:.8,mix:.7,bump:.7},
+ terrazzo:{name:'테라조',scale:90,amt:.9,mix:1,bump:.1},
+ marble:{name:'대리석',scale:320,amt:.8,mix:1,bump:.05},
+ perf:{name:'타공',scale:9,amt:1,mix:1,bump:.6},
+ honey:{name:'허니컴',scale:14,amt:.7,mix:.35,bump:.9},
+ ribs:{name:'리브 라인',scale:7,amt:.7,mix:.2,bump:1},
+ grain:{name:'몰드텍 그레인',scale:5,amt:.6,mix:.3,bump:.8}
+};
+const PAT_CSS={
+ none:'background:linear-gradient(135deg,#d0d0cc,#a9a9a5)',
+ knurl:'background:repeating-linear-gradient(45deg,#8c8c8c 0 3px,#cfcfcf 3px 6px),repeating-linear-gradient(-45deg,#8c8c8c 0 3px,#cfcfcf 3px 6px);background-blend-mode:multiply',
+ carbon:'background:repeating-conic-gradient(#1b1c1e 0 25%,#3a3c40 0 50%) 0 0/10px 10px',
+ wood:'background:repeating-radial-gradient(circle at 10% 120%,#b08356 0 4px,#8a5f37 5px 7px)',
+ leather:'background:radial-gradient(circle at 30% 30%,#7a5640 1px,transparent 2px) 0 0/6px 6px,#5a3d2b',
+ fabric:'background:repeating-linear-gradient(0deg,#7d8189 0 2px,#a3a7ae 2px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)',
+ terrazzo:'background:radial-gradient(circle at 20% 30%,#8c8a84 3px,transparent 4px),radial-gradient(circle at 70% 60%,#b9a68f 4px,transparent 5px),radial-gradient(circle at 45% 80%,#6c6b67 2px,transparent 3px),#e8e4dc',
+ marble:'background:linear-gradient(120deg,transparent 40%,#9a9a9a 45%,transparent 50%),linear-gradient(60deg,transparent 60%,#bdbdbd 63%,transparent 66%),#efede8',
+ perf:'background:radial-gradient(circle,#1a1a1a 2px,transparent 2.5px) 0 0/7px 7px,#a6a9ad',
+ honey:'background:radial-gradient(circle,transparent 3px,#6a6a6a 3.5px,transparent 4.5px) 0 0/9px 9px,#b9b9b6',
+ ribs:'background:repeating-linear-gradient(90deg,#a2a2a2 0 2px,#d6d6d6 2px 5px)',
+ grain:'background:radial-gradient(circle,#9a9a97 .6px,transparent 1px) 0 0/3px 3px,#b8b8b4'
+};
+const CATS=['현재 세탁기','금속','플라스틱','투명','내추럴·기타'];
+// '현재 세탁기' = 지금까지 쓰던 9가지 소재 (색은 그대로 두고 질감만 바꿈)
+const MATS={
+ hair:{cat:'현재 세탁기',name:'헤어라인 금속',metal:.88,fin:'hairline',rough:.42},
+ mmetal:{cat:'현재 세탁기',name:'무광 금속',metal:.85,fin:'matte',rough:.55},
+ gmetal:{cat:'현재 세탁기',name:'유광 금속',metal:1,fin:'gloss',rough:.14,coat:0},
+ mpaint:{cat:'현재 세탁기',name:'무광 도장',metal:.05,fin:'matte',rough:.68},
+ gpaint:{cat:'현재 세탁기',name:'유광 도장',metal:.05,fin:'gloss',rough:.3,coat:1},
+ pearl:{cat:'현재 세탁기',name:'펄 도장',metal:.25,fin:'pearl',rough:.35,coat:.8},
+ glass:{cat:'현재 세탁기',name:'글라스',metal:0,fin:'gloss',rough:.06,coat:.8},
+ plastic:{cat:'현재 세탁기',name:'플라스틱',metal:0,fin:'satin',rough:.5,coat:0},
+ rubber:{cat:'현재 세탁기',name:'고무',metal:0,fin:'soft',rough:.9},
+ alu:{cat:'금속',name:'알루미늄 아노다이징',metal:.85,fin:'blast',color:'#a6aaae'},
+ alubrush:{cat:'금속',name:'알루미늄 헤어라인',metal:1,fin:'hairline',color:'#c3c6c9'},
+ steel:{cat:'금속',name:'스테인리스',metal:1,fin:'hairline',color:'#b8babd'},
+ titan:{cat:'금속',name:'티타늄',metal:.9,fin:'blast',color:'#86827d'},
+ chrome:{cat:'금속',name:'크롬 도금',metal:1,fin:'mirror',color:'#e2e4e6'},
+ gunmetal:{cat:'금속',name:'건메탈 PVD',metal:.8,fin:'satin',color:'#626368'},
+ gold:{cat:'금속',name:'샴페인 골드',metal:1,fin:'gloss',color:'#c9a27a'},
+ rosegold:{cat:'금속',name:'로즈골드',metal:1,fin:'satin',color:'#c08e80'},
+ bronze:{cat:'금속',name:'브론즈',metal:1,fin:'satin',color:'#946646'},
+ copper:{cat:'금속',name:'구리',metal:1,fin:'satin',color:'#b87351'},
+ brass:{cat:'금속',name:'황동',metal:1,fin:'spun',color:'#c8a75a'},
+ magnesium:{cat:'금속',name:'마그네슘 합금',metal:.8,fin:'blast',color:'#8f9296'},
+ abs:{cat:'플라스틱',name:'ABS 유광',metal:0,fin:'gloss',color:'#ebebe8'},
+ pcm:{cat:'플라스틱',name:'PCM 강판(무광)',metal:0,fin:'matte',color:'#cfcfcb'},
+ pp:{cat:'플라스틱',name:'PP',metal:0,fin:'satin',color:'#dcdcd6'},
+ nylon:{cat:'플라스틱',name:'나일론(PA)',metal:0,fin:'matte',color:'#3c3d3f'},
+ vdi:{cat:'플라스틱',name:'ABS 몰드텍 그레인',metal:0,fin:'matte',color:'#2f3033',pat:'grain'},
+ softp:{cat:'플라스틱',name:'소프트터치 코팅',metal:0,fin:'soft',color:'#4a4d4a'},
+ tpu:{cat:'플라스틱',name:'TPU 러버',metal:0,fin:'soft',color:'#2a2a2a'},
+ silicone:{cat:'플라스틱',name:'실리콘',metal:0,fin:'soft',color:'#d9d2c7'},
+ piano:{cat:'플라스틱',name:'피아노 블랙',metal:0,fin:'gloss',color:'#0d0d0e'},
+ paint:{cat:'플라스틱',name:'메탈릭 도장',metal:.4,fin:'flake',color:'#3c4b5e'},
+ clear:{cat:'투명',name:'투명 PC',metal:0,op:.18,fin:'mirror',color:'#e6ecee'},
+ smoke:{cat:'투명',name:'스모크 PC',metal:0,op:.5,fin:'gloss',color:'#2c2d31'},
+ frost:{cat:'투명',name:'프로스티드 PC',metal:0,op:.62,fin:'blast',color:'#dde2e4'},
+ tglass:{cat:'투명',name:'강화 유리',metal:0,op:.14,fin:'mirror',color:'#d4e4e1'},
+ tint:{cat:'투명',name:'컬러 투명 아크릴',metal:0,op:.42,fin:'gloss',color:'#5f93b8'},
+ bglass:{cat:'투명',name:'글라스 패널(백도장)',metal:0,fin:'mirror',coat:1,color:'#e8e6e1'},
+ ceramic:{cat:'내추럴·기타',name:'세라믹',metal:0,fin:'gloss',color:'#e9e7e2'},
+ leather:{cat:'내추럴·기타',name:'가죽',metal:0,fin:'satin',color:'#6b4630',pat:'leather',color2:'#3e2718'},
+ fabric:{cat:'내추럴·기타',name:'패브릭',metal:0,fin:'soft',color:'#8a8e96',pat:'fabric',color2:'#5e626a'},
+ wood:{cat:'내추럴·기타',name:'월넛 우드',metal:0,fin:'satin',color:'#8a5d3b',pat:'wood',color2:'#4f321d'},
+ oak:{cat:'내추럴·기타',name:'오크 우드',metal:0,fin:'matte',color:'#c49a6c',pat:'wood',color2:'#94693f'},
+ carbon:{cat:'내추럴·기타',name:'카본 파이버',metal:.2,fin:'gloss',color:'#1d1e20',pat:'carbon',color2:'#3b3d41'},
+ marble:{cat:'내추럴·기타',name:'대리석',metal:0,fin:'gloss',color:'#efede8',pat:'marble',color2:'#7d7d7d'},
+ terrazzo:{cat:'내추럴·기타',name:'테라조',metal:0,fin:'satin',color:'#e6e1d8',pat:'terrazzo',color2:'#8f8a80'},
+ concrete:{cat:'내추럴·기타',name:'콘크리트',metal:0,fin:'matte',color:'#9a9893',pat:'grain',color2:'#7d7b76'}
+};
+// 색상: 세탁기 기존 12색 + 청소기 견본
+const COLS=[['#B5B8BA','실버'],['#5E6266','다크스틸'],['#BDB6AA','그레이지'],['#2B2D30','블랙'],['#E8E6E1','화이트'],['#D6CBB8','새틴 베이지'],['#2E3A52','네이비'],['#9AAA97','세이지'],['#D9826B','코랄'],['#C9B48A','샴페인 골드'],['#8B9196','라이트 그레이'],['#020203','글라스 블랙'],
+ ['#0D0D0E','피아노 블랙'],['#626368','건메탈'],['#8E9094','스페이스 그레이'],['#F1EFEA','오프화이트'],['#C9A27A','샴페인'],['#946646','브론즈'],['#C08E80','로즈골드'],['#5E7A8C','스틸 블루'],['#4E5B45','올리브'],['#C9B89A','샌드'],['#7E2E33','버건디'],['#D8CAD7','라벤더'],
+ ['#E8C547','머스터드'],['#D9643A','테라코타'],['#C23B3B','시그널 레드'],['#3C7A5A','포레스트'],['#2B6CB0','코발트'],['#9BC2C9','민트'],['#F2C9C0','블러시'],['#FFFFFF','화이트(순백)']];
 const PARTS={
  front:{name:'전면 패널',mats:()=>[M.frontA,M.frontB,M.frontC]},
  side:{name:'옆판',mats:()=>[M.side]},
  top:{name:'상판·뒷판',mats:()=>[M.dark]},
  ring:{name:'도어 유리 링',mats:()=>[M.glass]},
  frame:{name:'도어 프레임',mats:()=>[M.frame]},
+ bezel:{name:'LCD 베젤',mats:()=>[M.lcdGlass]},
  gasket:{name:'개스킷',mats:()=>[M.rubber]},
- drum:{name:'드럼',mats:()=>[M.drumIn,M.back,M.steel,M.spider],keepMaps:1},
+ drum:{name:'드럼',mats:()=>[M.drumIn,M.back,M.steel,M.spider]},
  drawer:{name:'세제함',mats:()=>[M.tray]},
- hinge:{name:'힌지·필터',mats:()=>[M.hinge,M.plastic]}
+ hinge:{name:'힌지·필터',mats:()=>[M.hinge,M.plastic]},
+ chrome:{name:'크롬 포인트',mats:()=>[M.chrome]}
 };
-const DEF={};let curPart='front';const DEF_SEL={ring:{col:'#2B2D30',mat:'gmetal'}};const partSt=JSON.parse(JSON.stringify(DEF_SEL)); // 기본 선택 표시
-function snapDefaults(){for(const id in PARTS)DEF[id]=PARTS[id].mats().map(m=>({color:m.color.getHex(),metalness:m.metalness,roughness:m.roughness,cc:m.clearcoat||0,ccr:m.clearcoatRoughness||0,irid:m.iridescence||0,anis:m.anisotropy||0,rm:m.roughnessMap,bm:m.bumpMap}))}
-function applyPart(id,col,mat){
- const p=PARTS[id],k=mat&&MATS[mat];
- for(const m of p.mats()){
-  if(col)m.color.set(col);
-  if(k){m.metalness=k.metalness;m.roughness=k.roughness;m.clearcoat=k.cc||0;m.clearcoatRoughness=k.ccr??.3;m.iridescence=k.irid||0;m.anisotropy=k.anis||0;
-   if(!p.keepMaps){const t=m===M.frontA?brushA:m===M.frontB?brushB:null;m.roughnessMap=k.brush&&t?t:null;m.bumpMap=k.brush&&t?t:null}}
-  m.needsUpdate=true}
- partSt[id]={col:col||(partSt[id]&&partSt[id].col),mat:mat||(partSt[id]&&partSt[id].mat)};
- if(id==='front')lastFinish=S.finish; // 기존 마감 선택이 바로 덮어쓰지 않게
+// 컬러웨이: 전면·옆판·상판·도어 링·도어 프레임을 한 번에 [소재, 색, 표면처리]
+const CW_ZONES=['front','side','top','ring','frame'];
+const COLORWAYS=[
+ {id:'base',name:'현재 기본 · 실버 / 블랙 링'},
+ {id:'dsteel',name:'다크스틸 헤어라인',parts:[['steel','#5E6266'],['nylon','#1d1f22'],['nylon','#1f2124'],['piano'],['gunmetal']]},
+ {id:'greige',name:'새틴 그레이지 · 샴페인',parts:[['pcm','#BDB6AA','satin'],['pcm','#8f897e'],['nylon','#2b2d30'],['gold'],['pcm','#6f6a62']]},
+ {id:'white',name:'글램 화이트 글라스',parts:[['bglass','#E8E6E1'],['abs','#dcdcd8'],['abs','#cfcfcb'],['chrome'],['abs','#d8d8d4']]},
+ {id:'beige',name:'새틴 베이지 · 브론즈',parts:[['pcm','#D6CBB8','satin'],['pcm','#b9ae9b'],['nylon','#3a332c'],['bronze'],['softp','#5c5246']]},
+ {id:'navy',name:'네이비 글라스',parts:[['bglass','#2E3A52'],['nylon','#1d2129'],['nylon','#1d2129'],['gmetal','#2B2D30'],['gunmetal']]},
+ {id:'sage',name:'세이지 무광 · 로즈골드',parts:[['pcm','#9AAA97','matte'],['pcm','#7d8b6f'],['nylon','#3a3f36'],['rosegold'],['softp','#5f6a57']]},
+ {id:'coral',name:'화이트 · 코랄 포인트',parts:[['abs','#F1EFEA','satin'],['abs','#dcdcd8'],['abs','#cfcfcb'],['gpaint','#D9826B'],['abs','#e2e0db']]},
+ {id:'caviar',name:'블랙 캐비어 · 크롬',parts:[['paint','#2B2D30'],['nylon','#141517'],['nylon','#141517'],['chrome'],['piano']]},
+ {id:'nature',name:'월넛 · 패브릭 (실험)',parts:[['wood'],['fabric'],['nylon','#2f2a25'],['brass'],['softp','#3a332c']]}
+];
+const DEF={};let curPart='front',matCat=null,curCW='base';
+const DEF_SEL={ring:{col:'#2B2D30',mat:'gmetal',fin:'gloss'}}; // 현재 기본값 표시
+const partSt=JSON.parse(JSON.stringify(DEF_SEL));
+
+/* 패턴 높이맵 (반복되는 512px 캔버스, R=높이) */
+function patCanvas(id){
+ const N=512,c=canvas(N,N),g=c.getContext('2d'),img=g.createImageData(N,N),d=img.data;
+ const H=(i,j,s)=>{const x=Math.sin(i*127.1+j*311.7+s*74.7)*43758.5453;return x-Math.floor(x)};
+ const vn=(x,y,p,s=0)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy),m=v=>((v%p)+p)%p;
+  const a=H(m(i),m(j),s),b=H(m(i+1),m(j),s),cc=H(m(i),m(j+1),s),e=H(m(i+1),m(j+1),s);return a+(b-a)*ux+(cc-a)*uy+(a-b-cc+e)*ux*uy};
+ const fbm=(x,y,p,o=4)=>{let v=0,a=.5,f=1;for(let k=0;k<o;k++){v+=a*vn(x*f,y*f,p*f,k);a*=.5;f*=2}return v};
+ const put=fn=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=Math.max(0,Math.min(1,fn(x/N,y/N)))*255,o=(y*N+x)*4;d[o]=d[o+1]=d[o+2]=v;d[o+3]=255}g.putImageData(img,0,0)};
+ const T=Math.PI*2;
+ if(id==='knurl')put((u,v)=>{const a=Math.abs(Math.sin((u+v)*T*4)),b=Math.abs(Math.sin((u-v)*T*4));return Math.min(a,b)*1.25});
+ else if(id==='carbon')put((u,v)=>{const cu=Math.floor(u*8),cv=Math.floor(v*8),fu=u*8-cu,fv=v*8-cv,tw=((cu+cv)&3)<2;
+  const s=tw?Math.sin(fv*Math.PI):Math.sin(fu*Math.PI);return (tw?.75:.2)+.25*s+.05*Math.sin((tw?fu:fv)*T*6)});
+ else if(id==='wood')put((u,v)=>{const w=fbm(u*4,v*4,4,5);const r=Math.sin((u*6+w*2.2)*T+Math.sin(v*T)*.6);return .5+.42*Math.sign(r)*Math.pow(Math.abs(r),.35)+.08*(vn(u*96,v*4,96)-.5)});
+ else if(id==='leather'){put((u,v)=>{let m=9;for(let k=0;k<2;k++){const cx=u*12,cy=v*12,i=Math.floor(cx),j=Math.floor(cy);
+   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const ii=((i+a)%12+12)%12,jj=((j+b)%12+12)%12,px=i+a+H(ii,jj,1),py=j+b+H(ii,jj,2);m=Math.min(m,Math.hypot(cx-px,cy-py))}}
+   return Math.min(1,m*1.6)*.85+.15*vn(u*64,v*64,64)})}
+ else if(id==='fabric')put((u,v)=>{const a=u*24,b=v*24,o=(Math.floor(a)+Math.floor(b))&1,s=o?Math.sin((a%1)*Math.PI):Math.sin((b%1)*Math.PI);return .2+.7*s+.1*vn(u*128,v*128,128)});
+ else if(id==='terrazzo'){g.fillStyle='#000';g.fillRect(0,0,N,N);for(let k=0;k<160;k++){const x=Math.random()*N,y=Math.random()*N,r=4+Math.random()*16,sh=.35+Math.random()*.65;g.fillStyle=`rgb(${sh*255|0},${sh*255|0},${sh*255|0})`;
+   for(const ox of[-N,0,N])for(const oy of[-N,0,N]){g.beginPath();for(let q=0;q<6;q++){const an=q/6*T+Math.random()*.6,rr=r*(.6+Math.random()*.5);g.lineTo(x+ox+Math.cos(an)*rr,y+oy+Math.sin(an)*rr)}g.fill()}}}
+ else if(id==='marble')put((u,v)=>{const t=fbm(u*3,v*3,3,6);const s=Math.abs(Math.sin((u+v+t*1.8)*T*2));return Math.pow(1-s,6)*.9+fbm(u*8,v*8,8,3)*.25});
+ else if(id==='perf'){g.fillStyle='#000';g.fillRect(0,0,N,N);g.fillStyle='#fff';const n=8,cs=N/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=i*cs+(j%2)*cs/2,y=j*cs+cs/2;for(const ox of[-N,0,N]){g.beginPath();g.arc(x+ox,y,cs*.3,0,T);g.fill()}}}
+ else if(id==='honey'){g.fillStyle='#fff';g.fillRect(0,0,N,N);g.strokeStyle='#000';g.lineWidth=7;const n=8,w=N/n,h=w*Math.sqrt(3)/2;
+  for(let j=-1;j<=n*1.2;j++)for(let i=-1;i<=n;i++){const x=i*w+(j%2)*w/2,y=j*h;g.beginPath();for(let q=0;q<6;q++){const an=q/6*T+Math.PI/6;g.lineTo(x+Math.cos(an)*w/Math.sqrt(3),y+Math.sin(an)*w/Math.sqrt(3))}g.closePath();g.stroke()}}
+ else if(id==='ribs')put(u=>.5+.5*Math.sin(u*T*8));
+ else if(id==='grain')put((u,v)=>vn(u*170,v*170,170)*.55+vn(u*60,v*60,60)*.45);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+const patTex={};const getPat=id=>patTex[id]||(patTex[id]=patCanvas(id));
+const NOPAT=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);NOPAT.needsUpdate=true;
+
+/* 셰이더 주입: 물체 좌표(mm) 기준 3방향 투영으로 텍스처·표면 효과를 그림 (회전하는 도어·드럼에도 붙어 다님) */
+function cmfHook(m){
+ if(m.userData.cmf)return m.userData.cmf;
+ const u=m.userData.cmf={uPat:{value:NOPAT},uPatOn:{value:0},uScale:{value:20},uAmt:{value:0},uMix:{value:0},uBump:{value:0},uCol2:{value:new THREE.Color(0x3a3a3a)},uFx:{value:0},uFxAmt:{value:0}};
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCmfP;varying vec3 vCmfN;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvCmfP=position;vCmfN=normal;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vCmfP;varying vec3 vCmfN;uniform sampler2D uPat;uniform float uPatOn,uScale,uAmt,uMix,uBump,uFx,uFxAmt;uniform vec3 uCol2;
+float cH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float cN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cH(i),cH(i+vec2(1,0)),f.x),mix(cH(i+vec2(0,1)),cH(i+vec2(1,1)),f.x),f.y);}
+float cmfH=0.,cmfR=0.;`)
+   .replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 w=pow(abs(normalize(vCmfN)),vec3(4.));w/=(w.x+w.y+w.z+1e-5);
+ if(uPatOn>.5){vec3 q=vCmfP/uScale;float h=texture2D(uPat,q.zy).r*w.x+texture2D(uPat,q.xz).r*w.y+texture2D(uPat,q.xy).r*w.z;
+  cmfH+=h*uBump*uAmt;diffuseColor.rgb=mix(diffuseColor.rgb,uCol2,h*uMix*uAmt);cmfR+=(h-.5)*.25*uAmt;}
+ if(uFx>.5){vec2 a=w.x>.5?vCmfP.zy:w.y>.5?vCmfP.xz:vCmfP.xy;float f=0.;
+  if(uFx<1.5){f=cN(vec2(a.x*.012,a.y*5.))*.6+cN(vec2(a.x*.04,a.y*19.))*.4;cmfR+=(f-.5)*.35*uFxAmt;cmfH+=f*.25*uFxAmt;}
+  else if(uFx<2.5){f=cH(floor(vCmfP.xy*3.)+floor(vCmfP.z*3.)*7.13);cmfR+=(f-.5)*.3*uFxAmt;cmfH+=f*.12*uFxAmt;}
+  else if(uFx>3.5&&uFx<4.5){float r=length(a);f=.5+.5*sin(r*9.)*cN(vec2(r*.5,atan(a.y,a.x)*30.));cmfR+=(f-.5)*.3*uFxAmt;cmfH+=f*.3*uFxAmt;}
+  else if(uFx>4.5){f=cH(floor(vCmfP.xy*1.4)+floor(vCmfP.z*1.4)*5.31);cmfR-=step(.82,f)*.25*uFxAmt;diffuseColor.rgb*=1.+step(.82,f)*.6*uFxAmt;}}}`)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+cmfR,.02,1.);')
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+if(cmfH!=0.){vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float dt=dot(sX,R1)*faceDirection;
+ vec2 dH=vec2(dFdx(cmfH),dFdy(cmfH))*1.5;normal=normalize(abs(dt)*normal-sign(dt)*(dH.x*R1+dH.y*R2));}`)};
+ m.customProgramCacheKey=()=>'cmf1';m.needsUpdate=true;return u}
+
+function snapDefaults(){for(const id in PARTS)DEF[id]=PARTS[id].mats().map(m=>({color:m.color.getHex(),metalness:m.metalness,roughness:m.roughness,cc:m.clearcoat||0,ccr:m.clearcoatRoughness||0,irid:m.iridescence||0,anis:m.anisotropy||0,rm:m.roughnessMap,bm:m.bumpMap,tr:m.transparent,op:m.opacity,dw:m.depthWrite}))}
+// 소재 → 사양(spec). '현재 세탁기' 소재는 지금 색을 유지
+function mkSpec(id,col,fin,prev,part=curPart){
+ const k=MATS[id],f=FIN[fin||k.fin],p=PAT[k.pat||'none'];
+ return {mat:id,col:(col||k.color||(prev&&prev.col)||'#'+PARTS[part].mats()[0].color.getHexString()).toLowerCase(),col2:(k.color2||'#3a3a3a').toLowerCase(),fin:fin||k.fin,
+  metal:k.metal,rough:fin?f.rough:(k.rough??f.rough),coat:fin?f.coat:(k.coat??f.coat),op:k.op??1,fxAmt:f.amt,pat:k.pat||'none',patAmt:p.amt,scale:p.scale}}
+function applySpec(id,s){
+ PARTS[id].mats().forEach((m,i)=>{const d=DEF[id][i],f=FIN[s.fin]||FIN.satin,P_=PAT[s.pat]||PAT.none,u=cmfHook(m);
+  m.color.set(s.col);m.metalness=s.metal;m.roughness=s.rough;m.clearcoat=s.coat;m.clearcoatRoughness=.06;
+  m.iridescence=f.fx===3?s.fxAmt:0;m.iridescenceIOR=1.6;
+  const brushed=f.fx===1&&(m===M.frontA||m===M.frontB);const bt=m===M.frontA?brushA:brushB;
+  m.anisotropy=brushed?.75:0;m.roughnessMap=brushed?bt:d.rm&&id==='drum'?d.rm:null;m.bumpMap=brushed?bt:null;
+  u.uFx.value=brushed?0:f.fx===3?0:f.fx;u.uFxAmt.value=s.fxAmt;
+  u.uPatOn.value=s.pat!=='none'?1:0;u.uPat.value=s.pat!=='none'?getPat(s.pat):NOPAT;u.uScale.value=s.scale;u.uAmt.value=s.patAmt;u.uMix.value=P_.mix;u.uBump.value=P_.bump;u.uCol2.value.set(s.col2);
+  if(s.op<1){m.transparent=true;m.opacity=s.op;m.depthWrite=false}else{m.transparent=d.tr;m.opacity=d.op;m.depthWrite=d.dw}
+  m.needsUpdate=true});
+ partSt[id]=s;if(id==='front')lastFinish=S.finish; // 기존 마감 선택이 바로 덮어쓰지 않게
 }
-function resetPart(id){PARTS[id].mats().forEach((m,i)=>{const d=DEF[id][i];m.color.setHex(d.color);m.metalness=d.metalness;m.roughness=d.roughness;m.clearcoat=d.cc;m.clearcoatRoughness=d.ccr;m.iridescence=d.irid;m.anisotropy=d.anis;m.roughnessMap=d.rm;m.bumpMap=d.bm;m.needsUpdate=true});delete partSt[id];if(DEF_SEL[id])partSt[id]={...DEF_SEL[id]};if(id==='front')applyFinish(S.finish)}
+function resetPart(id){PARTS[id].mats().forEach((m,i)=>{const d=DEF[id][i];m.color.setHex(d.color);m.metalness=d.metalness;m.roughness=d.roughness;m.clearcoat=d.cc;m.clearcoatRoughness=d.ccr;m.iridescence=d.irid;m.anisotropy=d.anis;m.roughnessMap=d.rm;m.bumpMap=d.bm;
+  m.transparent=d.tr;m.opacity=d.op;m.depthWrite=d.dw;const u=m.userData.cmf;if(u){u.uPatOn.value=0;u.uFx.value=0}m.needsUpdate=true});
+ delete partSt[id];if(DEF_SEL[id])partSt[id]={...DEF_SEL[id]};if(id==='front')applyFinish(S.finish)}
+function applyColorway(id){curCW=id;const cw=COLORWAYS.find(c=>c.id===id);
+ if(!cw.parts){for(const z of CW_ZONES)resetPart(z);return}
+ cw.parts.forEach((p,i)=>applySpec(CW_ZONES[i],mkSpec(p[0],p[1],p[2],null,CW_ZONES[i])))}
+
+// 지금 파트의 사양 (아직 안 바꾼 파트는 현재 재질 값에서 만듦)
+function curSpec(id){const s=partSt[id];if(s&&s.metal!=null)return s;const m=PARTS[id].mats()[0];
+ return {mat:s&&s.mat||null,col:'#'+m.color.getHexString(),col2:'#3a3a3a',fin:s&&s.fin||(m.roughness<.08?'mirror':m.roughness<.22?'gloss':m.roughness<.5?'satin':m.roughness<.8?'matte':'soft'),
+  metal:m.metalness,rough:m.roughness,coat:m.clearcoat||0,op:m.transparent?m.opacity:1,fxAmt:.6,pat:'none',patAmt:0,scale:20}}
 
 /* ---------- 환경 조명 ---------- */
 const LIGHTS={
@@ -1846,21 +2060,33 @@ let curLight='studio';
 function applyLight(id){const L=LIGHTS[id];curLight=id;$('#v3d').style.background=L.bg;scene.environmentIntensity=L.env;renderer.toneMappingExposure=L.exp;
  KEY.color.setHex(L.key[0]);KEY.intensity=L.key[1];KEY.position.set(...L.key[2]);RIM.color.setHex(L.rim[0]);RIM.intensity=L.rim[1];FLOOR.opacity=L.sh;renderDeco()}
 
-/* ---------- 꾸미기 패널 ---------- */
-let decoTab='snd';
+/* ---------- CMF 패널 ---------- */
+let decoTab='mat';
+const SLD=[['metal','금속감',0,1,.01],['rough','거칠기',.02,1,.01],['coat','클리어코트',0,1,.01],['op','불투명도',.1,1,.01],['fxAmt','표면 효과 강도',0,1,.01],['patAmt','텍스처 강도',0,1,.01],['scale','텍스처 크기(mm)',2,400,1]];
 function chip(attr,val,label,on,extra=''){return `<button ${attr}="${val}" class="${on?'on':''}" aria-pressed="${!!on}" ${extra}>${label}</button>`}
 function renderDeco(){
  const d=$('#deco');if(!d||d.hidden)return;
  d.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===decoTab));
  d.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==decoTab);
+ $('#partWrap').hidden=!(decoTab==='mat'||decoTab==='fin');
  const vv={mach:Math.round(AU.vol*100),beep:S.vol,voice:S.voiceVol??S.vol};
  d.querySelectorAll('[data-vol]').forEach(i=>{i.value=vv[i.dataset.vol];i.nextElementSibling.textContent=vv[i.dataset.vol]});
  $('#litList').innerHTML=Object.entries(LIGHTS).map(([k,L])=>chip('data-lit',k,L.name,k===curLight)).join('');
- const st=partSt[curPart]||{};
+ const st=partSt[curPart]||{},sp=curSpec(curPart);
  $('#partList').innerHTML=Object.entries(PARTS).map(([k,p])=>chip('data-part',k,p.name,k===curPart)).join('');
- $('#matList').innerHTML=Object.entries(MATS).map(([k,m])=>chip('data-mat',k,m.name,k===st.mat)).join('');
- $('#colList').innerHTML=COLS.map(([c,n])=>chip('data-col',c,'',st.col&&st.col.toLowerCase()===c.toLowerCase(),`style="background:${c}" aria-label="${n}" title="${n}"`)).join('');
- const pm=PARTS[curPart].mats()[0];$('#colPick').value=st.col||('#'+pm.color.getHexString());
+ $('#partTxt').textContent=PARTS[curPart].name;
+ const cat=matCat||(st.mat&&MATS[st.mat]?MATS[st.mat].cat:CATS[0]);
+ $('#catList').innerHTML=CATS.map(c=>chip('data-cat',c,c,c===cat)).join('');
+ $('#matList').innerHTML=Object.entries(MATS).filter(([,m])=>m.cat===cat).map(([k,m])=>chip('data-mat',k,m.name,k===st.mat)).join('');
+ $('#matTxt').textContent=st.mat&&MATS[st.mat]?MATS[st.mat].name:'현재 기본값';
+ $('#colList').innerHTML=COLS.map(([c,n])=>chip('data-col',c,'',sp.col.toLowerCase()===c.toLowerCase(),`style="background:${c}" aria-label="${n}" title="${n}"`)).join('');
+ $('#colTxt').textContent=sp.col.toUpperCase();$('#colPick').value=sp.col;
+ $('#finList').innerHTML=Object.entries(FIN).map(([k,f])=>chip('data-fin',k,f.name,k===sp.fin)).join('');$('#finTxt').textContent=FIN[sp.fin]?FIN[sp.fin].name:'';
+ $('#patList').innerHTML=Object.entries(PAT).map(([k,t])=>chip('data-pat',k,`<i class="pat" style="${PAT_CSS[k]}"></i>${t.name}`,k===sp.pat)).join('');$('#patTxt').textContent=PAT[sp.pat].name;
+ $('#pat2').innerHTML=sp.pat!=='none'?`<label class="pick">무늬 2번째 색 <input type="color" id="col2Pick" value="${sp.col2}"></label>`:'';
+ $('#sliders').innerHTML=SLD.filter(([k])=>!(k==='patAmt'||k==='scale')||sp.pat!=='none').map(([k,n,a,b,st_])=>`<label class="sl"><span>${n}</span><input type="range" min="${a}" max="${b}" step="${st_}" value="${sp[k]}" data-sp="${k}"><b>${k==='scale'?Math.round(sp[k]):Math.round(sp[k]*100)}</b></label>`).join('');
+ $('#cwList').innerHTML=COLORWAYS.map(c=>{const ps=c.parts?c.parts.map((p,i)=>mkSpec(p[0],p[1],p[2],null,CW_ZONES[i])):CW_ZONES.map(z=>({col:'#'+new THREE.Color(DEF[z][0].color).getHexString(),metal:DEF[z][0].metalness}));
+  return `<button data-cw="${c.id}" class="${curCW===c.id?'on':''}" aria-pressed="${curCW===c.id}"><span class="dots">${ps.map(q=>`<i style="background:${q.metal>.5?`linear-gradient(135deg,#fff8 0,${q.col} 45%,#0006 100%)`:q.col}"></i>`).join('')}</span><b>${c.name}</b></button>`}).join('');
 }
 function initDeco(){
  snapDefaults();
@@ -1868,13 +2094,20 @@ function initDeco(){
  d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab){decoTab=b.dataset.tab;renderDeco()}
   else if(b.dataset.lit)applyLight(b.dataset.lit);
-  else if(b.dataset.part){curPart=b.dataset.part;renderDeco()}
-  else if(b.dataset.mat){applyPart(curPart,null,b.dataset.mat);renderDeco()}
-  else if(b.dataset.col){applyPart(curPart,b.dataset.col,null);renderDeco()}
+  else if(b.dataset.part){curPart=b.dataset.part;matCat=null;renderDeco()}
+  else if(b.dataset.cat){matCat=b.dataset.cat;renderDeco()}
+  else if(b.dataset.mat){const k=MATS[b.dataset.mat],prev=curSpec(curPart);applySpec(curPart,mkSpec(b.dataset.mat,k.color&&!(prev.userCol&&!k.pat)?null:prev.col,null,prev));if(prev.userCol&&!k.pat)partSt[curPart].userCol=1;curCW=null;renderDeco()}
+  else if(b.dataset.col){const s=curSpec(curPart);applySpec(curPart,{...s,col:b.dataset.col.toLowerCase(),userCol:1});curCW=null;renderDeco()}
+  else if(b.dataset.fin){const s=curSpec(curPart),f=FIN[b.dataset.fin];applySpec(curPart,{...s,fin:b.dataset.fin,rough:f.rough,coat:f.coat,fxAmt:f.amt||s.fxAmt});curCW=null;renderDeco()}
+  else if(b.dataset.pat){const s=curSpec(curPart),p=PAT[b.dataset.pat];applySpec(curPart,{...s,pat:b.dataset.pat,patAmt:p.amt,scale:p.scale});curCW=null;renderDeco()}
+  else if(b.dataset.cw){applyColorway(b.dataset.cw);renderDeco()}
   else if(b.id==='partReset'){resetPart(curPart);renderDeco()}
-  else if(b.id==='allReset'){for(const id in PARTS)resetPart(id);renderDeco()}});
- $('#colPick').addEventListener('input',e=>applyPart(curPart,e.target.value,null));
- $('#colPick').addEventListener('change',()=>renderDeco());
+  else if(b.id==='allReset'){for(const id in PARTS)resetPart(id);curCW='base';renderDeco()}});
+ d.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='colPick'){applySpec(curPart,{...curSpec(curPart),col:t.value.toLowerCase(),userCol:1});curCW=null;$('#colTxt').textContent=t.value.toUpperCase()}
+  else if(t.id==='col2Pick'){applySpec(curPart,{...curSpec(curPart),col2:t.value.toLowerCase()});curCW=null}
+  else if(t.dataset.sp){const k=t.dataset.sp,v=+t.value;applySpec(curPart,{...curSpec(curPart),[k]:v});curCW=null;t.nextElementSibling.textContent=k==='scale'?Math.round(v):Math.round(v*100)}});
+ d.addEventListener('change',e=>{if(e.target.id==='colPick')renderDeco()});
  d.addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;const v=+e.target.value;e.target.nextElementSibling.textContent=v;audioStart();
   if(k==='mach'){AU.vol=v/100;if(AU.out)AU.out.gain.setTargetAtTime(AU.vol,AU.ctx.currentTime,.05)}
   if(k==='beep'){S.vol=v;if(v>0&&S.set.sound!=='소리')S.set.sound='소리';beep(1400,.04,.05)}
