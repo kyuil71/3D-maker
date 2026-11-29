@@ -31,6 +31,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-of
 #dock button{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-size:16px;color:var(--ink);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dock button.on{background:var(--blu);border-color:var(--blu);color:#fff}
 #dock .pw.on{background:#1f2a3a;border-color:#1f2a3a;color:#bfe6ff}
+#dock .pw.run{box-shadow:0 0 0 2px #7fd4ff inset}
 
 .sheet{position:fixed;left:0;right:0;bottom:var(--dockH,70px);z-index:11;display:flex;flex-direction:column;gap:10px;max-width:1180px;margin:0 auto;max-height:50vh;overflow:auto;overscroll-behavior:contain;padding:12px 14px 14px;background:color-mix(in srgb,var(--pg) 97%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.22);border:1px solid var(--line);border-bottom:0}
 .sheet[hidden]{display:none}
@@ -94,7 +95,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-of
   <button data-view="op1">조작 시점1</button>
   <button data-view="op2">조작 시점2</button>
   <button data-view="full">전체 보기</button>
-  <button data-d="power" class="pw" aria-pressed="false">전원 · 꺼짐</button>
+  <button data-d="ready" class="pw" aria-pressed="false">작동 준비</button>
   <button data-d="run" aria-pressed="false">작동</button>
   <button data-d="cmf" aria-pressed="false">CMF</button>
 </nav>
@@ -103,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-of
   <div class="sh"><h2>작동</h2><button data-d="run">닫기</button></div>
   <h3>흡입 단계 <small id="lvTxt">꺼짐</small></h3>
   <div class="lv" id="lvList"></div>
-  <p class="note">모델의 전원 버튼을 탭해도 꺼짐 → 1단 → 2단 → 3단 순서로 바뀝니다. 단계가 오를수록 빨아들이는 범위와 힘, 먼지통 안 회오리가 커집니다.</p>
+  <p class="note">하단 ‘작동 준비’를 누르면 먼지가 다시 깔리고 처음 상태로 돌아갑니다. 모델의 전원 버튼을 탭해도 꺼짐 → 1단 → 2단 → 3단 순서로 바뀝니다. 단계가 오를수록 빨아들이는 범위와 힘, 먼지통 안 회오리가 커집니다.</p>
   <h3>먼지통 <small id="binTxt">0%</small></h3>
   <div class="bin"><div id="binFill"></div></div>
   <div class="two"><button id="dustReset">먼지 다시 뿌리기</button><button id="binEmpty">먼지통 비우기</button></div>
@@ -882,6 +883,7 @@ async function loadModel() {
   const b64 = $('#modelData').textContent.trim();
   const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
   const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bin.buffer, '');
+  fixPowerButton(g.scene);
   buildModel(g.scene); fitModel(); setMode('material');
   const emb = g.scene.userData?.cmf;
   if (emb?.parts) { const by = Object.fromEntries(emb.parts.map(q => [q.name, q])); S.parts = S.parts.map(q => by[q.name] ? normPart({...by[q.name]}) : q); }
@@ -890,6 +892,29 @@ async function loadModel() {
   scene.background = BG[S.bg]; document.body.style.background = '#' + BG[S.bg].getHexString();
   const first = S.parts.findIndex(q => pkey(q) === 'Body'); S.sel = first >= 0 ? first : 0;
   applyUniforms(); computeSim();
+}
+
+/* ───────── 전원 버튼 다듬기: 모서리 R · 아이콘 방향 ───────── */
+function fixPowerButton(root) {
+  const btn = root.getObjectByName('Power_Button'), icon = root.getObjectByName('Power_Icon');
+  if (btn?.isMesh) {
+    // 원래 버튼: 반지름 1, 높이 ±0.151(로컬)인 원기둥 → 윗면 모서리에 R을 넣은 회전체로 교체
+    const H = .151, R = .14, dome = 0, pts = [new THREE.Vector2(0, -H), new THREE.Vector2(1, -H), new THREE.Vector2(1, H - R)];
+    for (let i = 1; i <= 12; i++) { const t = i / 12 * Math.PI / 2; pts.push(new THREE.Vector2(1 - R + R * Math.cos(t), H - R + R * Math.sin(t))); }
+    for (let i = 1; i <= 10; i++) { const x = (1 - R) * (1 - i / 10); pts.push(new THREE.Vector2(x, H + dome * (1 - (x / (1 - R)) ** 2))); }
+    const geo = new THREE.LatheGeometry(pts, 72);
+    btn.geometry.dispose(); btn.geometry = geo;
+  }
+  if (btn && icon) {
+    // 아이콘 세로획(로컬 -Z 방향)을 흡입구 쪽(-X)으로: 버튼 중심축을 기준으로 회전
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0));
+    const rel = icon.position.clone().sub(btn.position); rel.y = 0; rel.applyQuaternion(q);
+    icon.position.set(btn.position.x + rel.x, icon.position.y, btn.position.z + rel.z);
+    icon.quaternion.premultiply(q);
+    // 둥근 윗면(돔) 위에 아이콘이 살짝 올라앉도록 높이 맞춤
+    const iconHalf = .0628 * icon.scale.y, surf = btn.position.y + .151 * btn.scale.y;
+    icon.position.y = surf + iconHalf * .8;
+  }
 }
 
 /* ───────── 시점: 조작 시점1 · 조작 시점2 · 전체 보기 ───────── */
@@ -1009,8 +1034,8 @@ cvs.addEventListener('pointerup', e => {
   if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 7 || performance.now() - d.t > 450 || !model) return;
   const hit = hitAt(e); if (!hit) return;
   const pi = partAt(hit);
-  if (isPowerHit(hit, pi)) { setPower(SIM.level + 1); return; }
   if (!$('#cmf').hidden) { selectPart(pi); return; }
+  if (isPowerHit(hit, pi)) { if (SIM.mode) setPower(SIM.level + 1); else toast('작동 준비를 누르면 전원 버튼을 쓸 수 있어요'); return; }
   flash(pi); toast(`${label(S.parts[pi])} · CMF에서 바꿀 수 있어요`);
 });
 function selectPart(i) {
@@ -1033,14 +1058,29 @@ function syncDock() {
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-view]'); if (v) { setView(v.dataset.view); return; }
   const d = e.target.closest('[data-d]'); if (!d) return;
-  if (d.dataset.d === 'power') { audioInit(); setPower(SIM.level + 1); return; }
+  if (d.dataset.d === 'ready') { audioInit(); enterReady(); return; }
+  if (d.dataset.d === 'cmf' && $('#cmf').hidden) { enterCMF(); return; }
   toggleSheet(d.dataset.d);
 });
+
+/* 상태: 작동 준비(먼지 깔림) ↔ CMF 준비(먼지 없음) */
+function enterReady(silent) {
+  if (!$('#cmf').hidden) toggleSheet('cmf', false);
+  const wasRunning = SIM.mode && SIM.level > 0;
+  SIM.mode = true; SIM.level = 0; audioLevel(0); holder.position.set(0, 0, 0);
+  resetDust(); airA.forEach(o => o.life = 0); air.material.opacity = 0;
+  applyPower(); writeDust(); inval();
+  if (!silent) toast(wasRunning ? '작동 준비로 돌아왔습니다 · 먼지를 다시 깔았어요' : '작동 준비 · 전원 버튼을 눌러 보세요');
+}
+function enterCMF() {
+  if (SIM.mode) exitRun();   // 모터 정지 · 먼지 숨김
+  toggleSheet('cmf', true); syncRunUI();
+}
 
 /* 작동 시트 */
 function syncRunUI() {
   const lv = SIM.level, n = LEVELS[lv].n;
-  const pb = $('#dock .pw'); if (pb) { pb.textContent = '전원 · ' + n; pb.classList.toggle('on', lv > 0); pb.setAttribute('aria-pressed', lv > 0); }
+  const pb = $('#dock .pw'); if (pb) { pb.classList.toggle('on', SIM.mode); pb.classList.toggle('run', SIM.mode && lv > 0); pb.setAttribute('aria-pressed', SIM.mode); }
   const L = $('#lvList'); if (L) L.innerHTML = LEVELS.map((l, i) => `<button data-lv="${i}" class="${i === lv ? 'on' : ''}" aria-pressed="${i === lv}">${l.n}</button>`).join('');
   $('#lvTxt').textContent = n;
   const vb = $('#vibToggle'); vb.classList.toggle('on', SIM.vib); vb.setAttribute('aria-pressed', SIM.vib);
@@ -1049,12 +1089,12 @@ function syncRunUI() {
 function syncBin() {
   const pct = Math.round(SIM.collected / DUST_N * 100);
   $('#binFill').style.width = pct + '%'; $('#binTxt').textContent = pct + '%';
-  $('#status').textContent = `${LEVELS[SIM.level].n} · 먼지통 ${pct}%`;
+  $('#status').textContent = SIM.mode ? `${SIM.level ? LEVELS[SIM.level].n + ' 작동' : '작동 준비'} · 먼지통 ${pct}%` : 'CMF 편집';
 }
 $('#run').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.lv) { audioInit(); setPower(+t.dataset.lv); return; }
-  if (t.id === 'dustReset') { resetDust(); syncBin(); toast('바닥에 먼지를 다시 뿌렸습니다'); return; }
+  if (t.dataset.lv) { audioInit(); if (!SIM.mode) enterReady(true); setPower(+t.dataset.lv); return; }
+  if (t.id === 'dustReset') { if (!SIM.mode) enterReady(true); resetDust(); syncBin(); toast('바닥에 먼지를 다시 뿌렸습니다'); return; }
   if (t.id === 'binEmpty') { emptyBin(); return; }
   if (t.id === 'vibToggle') { SIM.vib = !SIM.vib; syncRunUI(); persist(); }
 });
@@ -1146,7 +1186,7 @@ $('#cmf').addEventListener('change', e => { if (e.target.id === 'colPick' || e.t
 
 addEventListener('keydown', e => {
   if (e.target.closest('input')) return;
-  if (e.key === 'p' || e.key === 'P') { audioInit(); setPower(SIM.level + 1); return; }
+  if (e.key === 'p' || e.key === 'P') { audioInit(); if (!SIM.mode) enterReady(true); setPower(SIM.level + 1); return; }
   const k = {'1':'op1', '2':'op2', '3':'full'}[e.key]; if (k) setView(k);
   if (e.key === 'Escape') { document.querySelectorAll('.sheet').forEach(x => x.hidden = true); syncDock(); relayout(); }
 });
@@ -1156,7 +1196,7 @@ window.__sim = {S, SIM, U, THREE, camera, controls, scene, setView, frame, regio
 resize();
 try {
   await loadModel();
-  SIM.mode = true; resetDust(); applyPower(); syncRunUI();
+  enterReady(true); syncRunUI();
   setView('full', true);
   camera.position.sub(controls.target).multiplyScalar(1.7).add(controls.target); controls.update();   // 멀리서 시작해 줌인
   setView('full');
