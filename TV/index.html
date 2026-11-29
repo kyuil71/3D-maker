@@ -407,6 +407,36 @@ input[type=range]{width:160px;accent-color:var(--blu)}
 .hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));font-size:13px;color:var(--ink2);pointer-events:none;transition:opacity .6s;white-space:nowrap}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:16px}
 @media(prefers-reduced-motion:reduce){.hint,.toast3d{transition:none}}
+/* CMF 시트 */
+#cmfS{max-height:52vh}
+#cmfS .sh{flex-wrap:wrap}#cmfS .ctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;order:3;flex:1 0 100%}
+#cmfS .ctabs::-webkit-scrollbar,#cmfS .chips.scroll::-webkit-scrollbar{display:none}
+#cmfS .ctabs button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel2)}
+#cmfS .ctabs button.on{background:var(--blu);border-color:var(--blu);color:#fff}
+#cmfS h3{display:flex;justify-content:space-between;gap:8px}
+#cmfS h3 small{font-weight:400;color:var(--ink2);text-align:right}
+#cmfS .pane{display:flex;flex-direction:column;gap:10px}
+#cmfS .pane[hidden]{display:none}
+#cmfS .chips{display:flex;flex-wrap:wrap;gap:8px}
+#cmfS .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#cmfS .chips button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel2);display:inline-flex;align-items:center;gap:8px;font-size:15px}
+#cmfS .chips button.on{background:var(--blu);border-color:var(--blu);color:#fff}
+#cmfS i.ball{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+#cmfS i.pat{width:20px;height:20px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);background-size:cover}
+#cmfS .sws button{width:44px;padding:0;border:2px solid var(--line)}
+#cmfS .sws button.on{outline:3px solid var(--blu);outline-offset:2px;border-color:var(--line)}
+#cmfS .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#cmfS .pick{display:flex;align-items:center;gap:8px;font-size:15px}
+#cmfS .pick input{width:52px;height:44px;border:0;background:none;padding:0}
+#cmfS .sl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:15px}
+#cmfS .sl input{width:100%;height:36px}
+#cmfS .sl b{text-align:right;font-weight:400;font-variant-numeric:tabular-nums;color:var(--ink2)}
+#cmfS .cw{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+#cmfS .cw button{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);text-align:left;font-size:15px}
+#cmfS .cw button.on{border-color:var(--blu);box-shadow:inset 0 0 0 1px var(--blu)}
+#cmfS .dots{display:flex;flex:none}
+#cmfS .dots i{width:22px;height:22px;border-radius:50%;margin-left:-6px;box-shadow:0 0 0 2px var(--panel2),inset 0 0 0 1px rgba(0,0,0,.15)}
+#cmfS .dots i:first-child{margin-left:0}
 /* 시뮬레이터 화면은 3D TV 패널 위에 CSS3D로 붙임 · 원본 리모컨 DOM은 화면 밖에 두고 3D 리모컨이 대신 누름 */
 #screen{--ink:#23262b;--ink2:#555b63;--line:rgba(255,255,255,.14);--glass:rgba(20,22,27,.6);--glass2:rgba(32,35,42,.72);width:100%;font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif}
 #scrWrap{width:960px;height:540px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -430,6 +460,7 @@ input[type=range]{width:160px;accent-color:var(--blu)}
   <button data-view="op1">조작 시점1</button>
   <button data-view="hero">전체 보기</button>
   <button id="hudBtn" aria-pressed="true">리모컨</button>
+  <button data-sheet="cmfS">CMF</button>
   <button data-sheet="set">설정</button>
   <button data-sheet="info"><span class="pw" id="pwDot"></span>상태</button>
  </div>
@@ -440,6 +471,36 @@ input[type=range]{width:160px;accent-color:var(--blu)}
  <div class="grp"><span>크기</span><button data-size="65" aria-pressed="true">65″</button><button data-size="75" aria-pressed="false">75″</button><button data-size="85" aria-pressed="false">85″</button></div>
  <div class="grp"><span>후면</span><button id="cbl" aria-pressed="true">케이블 표시</button></div>
  <div class="grp"><span>리모컨</span><button id="flip" aria-pressed="false">뒷면 보기</button></div>
+</section>
+
+<section class="sheet" id="cmfS" hidden aria-label="CMF">
+ <div class="sh"><h2>CMF</h2><div class="ctabs" role="tablist"><button data-ctab="mat" class="on">소재·색상</button><button data-ctab="fin">표면·텍스처</button><button data-ctab="cw">컬러웨이</button><button data-ctab="env">반사 환경</button></div><button data-sheet="cmfS">닫기</button></div>
+ <div id="cPartWrap"><h3>파트 <small id="cPartTxt"></small></h3><div class="chips scroll" id="cPartList"></div></div>
+ <div data-cpane="mat" class="pane">
+  <h3>소재 <small id="cMatTxt"></small></h3>
+  <div class="chips scroll" id="cCatList"></div>
+  <div class="chips" id="cMatList"></div>
+  <h3>색상 <small id="cColTxt"></small></h3>
+  <div class="chips sws" id="cColList"></div>
+  <div class="row"><label class="pick">직접 고르기 <input type="color" id="cColPick" value="#5a5d62"></label><button id="cPartReset">이 파트 현재 사양으로</button><button id="cAllReset">전체 현재 사양으로</button></div>
+ </div>
+ <div data-cpane="fin" class="pane" hidden>
+  <h3>표면처리 <small id="cFinTxt"></small></h3>
+  <div class="chips" id="cFinList"></div>
+  <h3>텍스처 <small id="cPatTxt"></small></h3>
+  <div class="chips" id="cPatList"></div>
+  <div class="row" id="cPat2Row"><label class="pick">텍스처 2색 <input type="color" id="cCol2Pick" value="#3a3a3a"></label></div>
+  <h3>세부 조정</h3>
+  <div id="cSliders" class="pane"></div>
+ </div>
+ <div data-cpane="cw" class="pane" hidden>
+  <p class="note">프레임 · 후면 · 스탠드(B 베이스, A 미러, 넥) · 리모컨이 한 번에 바뀝니다. 화면과 단자부는 그대로 둡니다.</p>
+  <div class="cw" id="cCwList"></div>
+ </div>
+ <div data-cpane="env" class="pane" hidden>
+  <label class="sl"><span>반사 강도</span><input type="range" min="0" max="200" value="100" id="cEnv"><b id="cEnvTxt">100</b></label>
+  <p class="note">미러·메탈 소재에 비치는 가상 거실 환경의 세기입니다. 배경에는 보이지 않고 반사에만 쓰입니다.</p>
+ </div>
 </section>
 
 <section class="sheet spec" id="info" hidden aria-label="상태와 정보">
@@ -2178,6 +2239,7 @@ let remoteFlipTarget=0;
   gap:new THREE.MeshBasicMaterial({color:0x050506}),
   flute:new THREE.MeshPhysicalMaterial({color:0x1b1c1e,roughness:0.6})
  };
+ globalThis.__RM=RM;
  /* ── 본체 형상: 옆면 사진(왼쪽 사이드) 실측 프로파일 × 앞면 사진 평면 폭으로 단면 로프트 ──
     옆면 [y, 뒷면 x, 앞면 x] (px). 윗단은 뒤쪽이 더 크게, 아랫단은 앞쪽으로 치우쳐 둥글게 말려 들어감 */
  const SIDE=[[64,411,411],[68,387,435],[76,372,448],[84,364,454],[92,358,458],[100,354,461],[108,350,463],[116,347,464],[124,345,465],[132,343,466],[148,342,466],
@@ -2463,6 +2525,180 @@ document.getElementById('hudBtn').onclick=()=>{if(curView==='op1'){toastEl.textC
 remote.addEventListener('press',e=>{document.getElementById('stKey').textContent=e.label});
 /* TV 전원 상태는 시뮬레이터 LED(대기=빨강)로 판단 */
 {const tl=document.getElementById('tvLed');const sync=()=>setPower(!tl.classList.contains('standby'));new MutationObserver(sync).observe(tl,{attributes:true,attributeFilter:['class']});sync()}
+
+/* ── CMF 메뉴: 청소기 시뮬레이터 CMF 라이브러리(소재·표면처리·텍스처·컬러웨이)를 TV 파트에 적용 ── */
+{
+const FIN={
+ orig:{name:'현재 사양'},
+ mirror:{name:'미러',rough:.03,coat:0},gloss:{name:'유광',rough:.12,coat:.8},satin:{name:'새틴',rough:.34,coat:.15},
+ matte:{name:'무광',rough:.66,coat:0},soft:{name:'소프트터치',rough:.9,coat:0},hairline:{name:'헤어라인',rough:.26,coat:0,fx:'hair'},
+ blast:{name:'샌드블라스트',rough:.46,coat:0,fx:'blast'},spun:{name:'스핀(동심원)',rough:.24,coat:0,fx:'spun'},
+ pearl:{name:'펄',rough:.22,coat:.6,fx:'pearl'},flake:{name:'메탈릭 플레이크',rough:.3,coat:.9,fx:'flake'}};
+const PAT={orig:{name:'현재 사양'},none:{name:'없음'},checker:{name:'Micro RGB 체커',t:.03},knurl:{name:'널링',t:.008},carbon:{name:'카본 트윌',t:.012},
+ wood:{name:'우드 그레인',t:.25},leather:{name:'가죽 그레인',t:.03},fabric:{name:'패브릭 직조',t:.008},terrazzo:{name:'테라조',t:.09},
+ marble:{name:'대리석',t:.4},perf:{name:'타공',t:.012},honey:{name:'허니컴',t:.02},ribs:{name:'리브 라인',t:.01},grain:{name:'몰드텍 그레인',t:.006}};
+const CATS=['금속','플라스틱','투명','내추럴·기타'];
+const MAT={
+ alu:{cat:'금속',name:'알루미늄 아노다이징',metal:.85,op:1,fin:'blast',color:'#a6aaae'},
+ alubrush:{cat:'금속',name:'알루미늄 헤어라인',metal:1,op:1,fin:'hairline',color:'#c3c6c9'},
+ darkalu:{cat:'금속',name:'다크그레이 알루미늄',metal:1,op:1,fin:'hairline',color:'#5a5d62'},
+ steel:{cat:'금속',name:'스테인리스',metal:1,op:1,fin:'hairline',color:'#b8babd'},
+ titan:{cat:'금속',name:'티타늄',metal:.9,op:1,fin:'blast',color:'#86827d'},
+ chrome:{cat:'금속',name:'크롬 미러',metal:1,op:1,fin:'mirror',color:'#e2e4e6'},
+ gunmetal:{cat:'금속',name:'건메탈 PVD',metal:.8,op:1,fin:'satin',color:'#626368'},
+ gold:{cat:'금속',name:'샴페인 골드',metal:1,op:1,fin:'gloss',color:'#c9a27a'},
+ rosegold:{cat:'금속',name:'로즈골드',metal:1,op:1,fin:'satin',color:'#c08e80'},
+ bronze:{cat:'금속',name:'브론즈',metal:1,op:1,fin:'satin',color:'#946646'},
+ copper:{cat:'금속',name:'구리',metal:1,op:1,fin:'satin',color:'#b87351'},
+ brass:{cat:'금속',name:'황동',metal:1,op:1,fin:'spun',color:'#c8a75a'},
+ abs:{cat:'플라스틱',name:'ABS 유광',metal:0,op:1,fin:'gloss',color:'#ebebe8'},
+ pcm:{cat:'플라스틱',name:'PC 무광',metal:0,op:1,fin:'matte',color:'#cfcfcb'},
+ pp:{cat:'플라스틱',name:'PP',metal:0,op:1,fin:'satin',color:'#dcdcd6'},
+ vdi:{cat:'플라스틱',name:'ABS 몰드텍 그레인',metal:0,op:1,fin:'matte',color:'#2f3033',pat:'grain',color2:'#1e1f21'},
+ softp:{cat:'플라스틱',name:'소프트터치 코팅',metal:0,op:1,fin:'soft',color:'#4a4d4a'},
+ tpu:{cat:'플라스틱',name:'TPU 러버',metal:0,op:1,fin:'soft',color:'#2a2a2a'},
+ piano:{cat:'플라스틱',name:'피아노 블랙',metal:0,op:1,fin:'gloss',color:'#0d0d0e'},
+ paint:{cat:'플라스틱',name:'메탈릭 도장',metal:.4,op:1,fin:'flake',color:'#3c4b5e'},
+ clear:{cat:'투명',name:'투명 PC',metal:0,op:.2,fin:'mirror',color:'#e6ecee'},
+ smoke:{cat:'투명',name:'스모크 PC',metal:0,op:.45,fin:'gloss',color:'#2c2d31'},
+ frost:{cat:'투명',name:'프로스티드 PC',metal:0,op:.6,fin:'blast',color:'#dde2e4'},
+ glass:{cat:'투명',name:'유리',metal:0,op:.18,fin:'mirror',color:'#d4e4e1'},
+ tint:{cat:'투명',name:'컬러 투명 아크릴',metal:0,op:.4,fin:'gloss',color:'#5f93b8'},
+ ceramic:{cat:'내추럴·기타',name:'세라믹',metal:0,op:1,fin:'gloss',color:'#e9e7e2'},
+ leather:{cat:'내추럴·기타',name:'가죽',metal:0,op:1,fin:'satin',color:'#6b4630',pat:'leather',color2:'#3e2718'},
+ fabric:{cat:'내추럴·기타',name:'패브릭',metal:0,op:1,fin:'soft',color:'#8a8e96',pat:'fabric',color2:'#5e626a'},
+ wood:{cat:'내추럴·기타',name:'월넛 우드',metal:0,op:1,fin:'satin',color:'#8a5d3b',pat:'wood',color2:'#4f321d'},
+ oak:{cat:'내추럴·기타',name:'오크 우드',metal:0,op:1,fin:'matte',color:'#c49a6c',pat:'wood',color2:'#94693f'},
+ carbon:{cat:'내추럴·기타',name:'카본 파이버',metal:.2,op:1,fin:'gloss',color:'#1d1e20',pat:'carbon',color2:'#3b3d41'},
+ marble:{cat:'내추럴·기타',name:'대리석',metal:0,op:1,fin:'gloss',color:'#efede8',pat:'marble',color2:'#7d7d7d'},
+ terrazzo:{cat:'내추럴·기타',name:'테라조',metal:0,op:1,fin:'satin',color:'#e6e1d8',pat:'terrazzo',color2:'#8f8a80'},
+ concrete:{cat:'내추럴·기타',name:'콘크리트',metal:0,op:1,fin:'matte',color:'#9a9893',pat:'grain',color2:'#7d7b76'}};
+const SWATCH=[['#0d0d0e','피아노 블랙'],['#2b2c2e','차콜'],['#5a5d62','다크그레이'],['#626368','건메탈'],['#8e9094','스페이스 그레이'],['#c4c6c8','실버'],['#eef0f3','미러 실버'],['#f1efea','오프화이트'],
+ ['#c9a27a','샴페인'],['#946646','브론즈'],['#c08e80','로즈골드'],['#2f3e55','미드나잇 블루'],['#5e7a8c','스틸 블루'],['#7d8b6f','세이지'],['#4e5b45','올리브'],['#c9b89a','샌드'],
+ ['#7e2e33','버건디'],['#d8cad7','라벤더'],['#e8c547','머스터드'],['#d9643a','테라코타'],['#c23b3b','시그널 레드'],['#3c7a5a','포레스트'],['#2b6cb0','코발트'],['#ffffff','화이트']];
+const RMm=globalThis.__RM;
+/* 표준 재질 → 물리 재질로 교체(클리어코트·펄 등 표면처리를 쓰기 위해) */
+const toPhys=old=>{if(old.isMeshPhysicalMaterial)return old;const p=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(p,old);p.defines={STANDARD:'',PHYSICAL:''};
+ const sw=o=>{if(!o.material)return;if(Array.isArray(o.material))o.material=o.material.map(m=>m===old?p:m);else if(o.material===old)o.material=p};scene.traverse(sw);ovScene.traverse(sw);return p};
+['frame','back','backTrim','base','mirror','legs','cover','strip'].forEach(k=>M[k]=toPhys(M[k]));
+const ZONES=[
+ {id:'frame',name:'프레임 베젤',parts:'frame',uv:.35,mats:()=>[M.frame]},
+ {id:'back',name:'후면 커버',parts:'back',uv:1,mats:()=>[M.back,M.backTrim],tone:[1,.86]},
+ {id:'base',name:'스탠드 B · 베이스',parts:'base',uv:.35,mats:()=>[M.base]},
+ {id:'mirror',name:'스탠드 A · 미러',parts:'mirror',uv:.25,mats:()=>[M.mirror]},
+ {id:'legs',name:'스탠드 넥',parts:'legs',uv:.3,mats:()=>[M.legs]},
+ {id:'cover',name:'스탠드 커버',parts:'cover',uv:.3,mats:()=>[M.cover]},
+ {id:'strip',name:'하단 바',parts:'strip',uv:.6,mats:()=>[M.strip]},
+ {id:'rbody',name:'리모컨 바디',uv:.02,remote:true,mats:()=>[RMm.body]},
+ {id:'rbtn',name:'리모컨 버튼',uv:.02,remote:true,mats:()=>[RMm.btn,RMm.ring],tone:[1,.92]}];
+/* 리모컨 투명 모드 캐시를 되돌린 뒤 바꾸고 다시 적용 */
+const withRemote=fn=>{if(remoteMats){remoteMats.forEach(({m,o,t,d})=>{m.opacity=o;m.transparent=t;m.depthWrite=d});remoteMats=null}fn();applyRemoteMode()};
+withRemote(()=>ZONES.forEach(z=>{z.orig=z.mats().map(m=>m.clone());z.st=null}));
+/* 표면 효과 텍스처 */
+const noiseTex=(n,a,b)=>{const t=canvasTex(256,256,(x,w,h)=>{const d=x.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=a+Math.random()*b;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)});t.repeat.set(n,n);return t};
+const FX={blast:noiseTex(6,90,90),flake:noiseTex(10,40,200),
+ spun:canvasTex(512,512,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let r=2;r<w*.72;r+=1.6){const g=100+Math.random()*70|0;x.strokeStyle=`rgba(${g},${g},${g},.35)`;x.lineWidth=.8;x.beginPath();x.arc(w/2,h/2,r,0,7);x.stroke()}},false)};
+/* 텍스처 패턴: 1장 = 패턴 한 타일 */
+const patDraw={
+ checker:(x,w,c1,c2)=>{const c=w/2;x.fillStyle=c2;x.fillRect(c,0,c,c);x.fillRect(0,c,c,c);x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=2;x.strokeRect(0,0,c,c);x.strokeRect(c,c,c,c)},
+ knurl:(x,w,c1,c2)=>{x.strokeStyle=c2;x.lineWidth=w*.14;for(const s of[1,-1])for(let k=-1;k<=1;k++){x.beginPath();x.moveTo(k*w,s>0?0:w);x.lineTo(k*w+w,s>0?w:0);x.stroke()}},
+ carbon:(x,w,c1,c2)=>{const c=w/4;for(let j=0;j<4;j++)for(let i=0;i<4;i++){const g=x.createLinearGradient(i*c,j*c,(i+((i+j)%2?0:1))*c,(j+((i+j)%2?1:0))*c);g.addColorStop(0,c1);g.addColorStop(.5,c2);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(i*c,j*c,c,c)}},
+ wood:(x,w,c1,c2)=>{x.strokeStyle=c2;for(let i=0;i<46;i++){x.lineWidth=.6+Math.random()*2.6;x.globalAlpha*=1;x.beginPath();const y0=Math.random()*w;for(let xx=0;xx<=w;xx+=8)x.lineTo(xx,y0+Math.sin(xx*.02+i)*6+Math.sin(xx*.07)*2);x.stroke()}},
+ leather:(x,w,c1,c2)=>{x.fillStyle=c2;for(let i=0;i<900;i++){x.beginPath();x.arc(Math.random()*w,Math.random()*w,1+Math.random()*3,0,7);x.fill()}},
+ fabric:(x,w,c1,c2)=>{x.fillStyle=c2;const c=w/16;for(let j=0;j<16;j++)for(let i=0;i<16;i++)if((i+j)%2)x.fillRect(i*c,j*c+c*.15,c,c*.7);else x.fillRect(i*c+c*.15,j*c,c*.7,c)},
+ terrazzo:(x,w,c1,c2)=>{const cs=[c2,'#b9a68f','#6c6b67','#d8d2c6'];for(let i=0;i<70;i++){x.fillStyle=cs[i%4];x.beginPath();const cx=Math.random()*w,cy=Math.random()*w,r=3+Math.random()*12;for(let k=0;k<6;k++){const a=k/6*6.28+Math.random()*.5;x.lineTo(cx+Math.cos(a)*r*(.6+Math.random()*.6),cy+Math.sin(a)*r*(.6+Math.random()*.6))}x.fill()}},
+ marble:(x,w,c1,c2)=>{x.strokeStyle=c2;for(let i=0;i<7;i++){x.lineWidth=.5+Math.random()*2.5;x.beginPath();let px=Math.random()*w,py=0;x.moveTo(px,py);while(py<w){px+=(Math.random()-.5)*30;py+=10+Math.random()*16;x.lineTo(px,py)}x.stroke()}},
+ perf:(x,w,c1,c2)=>{x.fillStyle=c2;x.beginPath();x.arc(w/2,w/2,w*.28,0,7);x.fill()},
+ honey:(x,w,c1,c2)=>{x.strokeStyle=c2;x.lineWidth=w*.06;const r=w/4;for(const [cx,cy] of[[0,0],[w,0],[0,w],[w,w],[w/2,w/2]]){x.beginPath();for(let k=0;k<=6;k++){const a=k/6*6.283;x.lineTo(cx+Math.cos(a)*r*1.1,cy+Math.sin(a)*r*1.1)}x.stroke()}},
+ ribs:(x,w,c1,c2)=>{x.fillStyle=c2;x.fillRect(0,0,w*.35,w)},
+ grain:(x,w,c1,c2)=>{x.fillStyle=c2;for(let i=0;i<2600;i++)x.fillRect(Math.random()*w,Math.random()*w,1.2,1.2)}};
+const patTex={};
+function makePat(z,st){
+ if(patTex[z.id])patTex[z.id].dispose();
+ const t=canvasTex(256,256,(x,w)=>{x.fillStyle=st.color;x.fillRect(0,0,w,w);x.globalAlpha=st.patAmt;patDraw[st.pat](x,w,st.color,st.color2);x.globalAlpha=1},true);
+ t.colorSpace=THREE.SRGBColorSpace;const r=z.uv/(PAT[st.pat].t*st.patScale);t.repeat.set(r,r);patTex[z.id]=t;return t}
+function applyZone(z){
+ const st=z.st;const apply=()=>z.mats().forEach((m,i)=>{
+  const cp=m.clippingPlanes;m.copy(z.orig[i]);m.clippingPlanes=cp;
+  if(st){
+   const tone=(z.tone||[1])[i]||1;
+   if(st.mat!=='orig'){m.map=null;m.roughnessMap=null;m.bumpMap=null;m.anisotropy=0;m.sheen=0;m.envMapIntensity=1;m.iridescence=0}
+   if(st.finish!=='orig'){m.roughnessMap=null;m.anisotropy=0;m.iridescence=0;m.bumpMap=null;
+    const fx=FIN[st.finish].fx;
+    if(fx==='hair'){m.roughnessMap=hairline;m.anisotropy=.8}
+    else if(fx==='blast'||fx==='spun')m.roughnessMap=FX[fx];
+    else if(fx==='pearl'){m.iridescence=.55;m.iridescenceIOR=1.45;m.sheen=.4;m.sheenColor=new THREE.Color(st.color)}
+    else if(fx==='flake'){m.bumpMap=FX.flake;m.bumpScale=.00025}}
+   m.color.set(st.color).multiplyScalar(tone);
+   m.metalness=st.metal;m.roughness=st.rough;m.clearcoat=st.coat;m.clearcoatRoughness=st.rough<.2?.05:.15;
+   m.opacity=st.op;m.transparent=st.op<.99;m.depthWrite=st.op>=.99;
+   if(st.pat!=='orig'&&st.pat!=='none'){m.map=makePat(z,st);m.color.setScalar(tone);m.bumpMap=m.map;m.bumpScale=.0005*st.patAmt}
+   else if(st.pat==='none'){m.map=null;if(m.bumpMap!==FX.flake)m.bumpMap=null}
+  }
+  m.needsUpdate=true});
+ if(z.remote)withRemote(apply);else apply();
+ renderer.shadowMap.needsUpdate=true;
+}
+const stFromOrig=z=>{const o=z.orig[0];return{mat:'orig',color:'#'+o.color.getHexString(),color2:'#3a3a3a',finish:'orig',rough:o.roughness,metal:o.metalness,coat:o.clearcoat||0,op:o.opacity,pat:'orig',patScale:1,patAmt:.8}};
+const stFromMat=(k,color,fin)=>{const D=MAT[k],f=fin||D.fin,F=FIN[f];return{mat:k,color:color||D.color,color2:D.color2||'#3a3a3a',finish:f,rough:F.rough,metal:D.metal,coat:F.coat,op:D.op,pat:D.pat||'none',patScale:1,patAmt:.8}};
+const COLORWAYS=[
+ {id:'ref',name:'현재 사양 · 다크그레이',dots:['#5a5d62','#6f6965','#6a6d73','#eef0f3'],z:{}},
+ {id:'silver',name:'실버 헤어라인',dots:['#c3c6c9','#d4d4d0','#c3c6c9','#e2e4e6'],z:{frame:['alubrush'],back:['pcm','#d4d4d0'],base:['alubrush'],mirror:['chrome'],legs:['steel'],cover:['pcm','#bdbdba'],rbody:['alu','#c4c6c8'],rbtn:['pcm','#e6e6e3']}},
+ {id:'black',name:'피아노 블랙 · 크롬',dots:['#0d0d0e','#1b1c1e','#2b2c2e','#e2e4e6'],z:{frame:['piano'],back:['vdi'],base:['gunmetal','#2b2c2e'],mirror:['chrome'],legs:['piano'],cover:['piano'],rbody:['piano'],rbtn:['softp','#1b1c1e']}},
+ {id:'gold',name:'샴페인 골드',dots:['#c9a27a','#e9e7e2','#c9a27a','#e8d6bd'],z:{frame:['gold'],back:['ceramic'],base:['gold','#c9a27a','hairline'],mirror:['chrome','#e8d6bd'],legs:['gold'],cover:['ceramic'],rbody:['ceramic'],rbtn:['gold','#c9a27a','satin']}},
+ {id:'navy',name:'미드나잇 아노다이징',dots:['#2f3e55','#2c3340','#2f3e55','#cfd6e2'],z:{frame:['alu','#2f3e55'],back:['softp','#2c3340'],base:['alu','#2f3e55'],mirror:['chrome','#cfd6e2'],legs:['alu','#2f3e55'],cover:['softp','#1d2129'],rbody:['softp','#2f3e55'],rbtn:['softp','#1d2129']}},
+ {id:'wood',name:'월넛 우드 스탠드',dots:['#5a5d62','#8a5d3b','#c8a75a','#3e2718'],z:{base:['wood'],mirror:['brass'],legs:['bronze'],cover:['wood','#6b4630'],rbody:['fabric','#7a7a76'],rbtn:['wood']}},
+ {id:'marble',name:'화이트 마블',dots:['#efede8','#f1efea','#eef0f3','#c4c6c8'],z:{frame:['alubrush','#d8d8d6'],back:['abs','#f1efea'],base:['marble'],mirror:['chrome'],legs:['steel'],cover:['abs','#f1efea'],rbody:['ceramic'],rbtn:['abs','#f1efea']}},
+ {id:'carbon',name:'카본 퍼포먼스',dots:['#1d1e20','#3b3d41','#c23b3b','#626368'],z:{frame:['gunmetal'],back:['carbon'],base:['carbon'],mirror:['paint','#c23b3b'],legs:['gunmetal'],cover:['vdi'],rbody:['carbon'],rbtn:['paint','#c23b3b']}}];
+/* ── UI ── */
+const $c=id=>document.getElementById(id);
+let sel=0,cat='금속',cwOn='ref';
+const Z=()=>ZONES[sel];
+const cur=()=>Z().st||stFromOrig(Z());
+const edit=fn=>{const z=Z();if(!z.st)z.st=stFromOrig(z);fn(z.st);applyZone(z);cwOn=null;render()};
+const ball=c=>`<i class="ball" style="background:${c}"></i>`;
+function render(){
+ const z=Z(),st=cur();
+ $c('cPartList').innerHTML=ZONES.map((q,i)=>{const s=q.st||stFromOrig(q);return`<button data-i="${i}" class="${i===sel?'on':''}">${ball(s.color)}${q.name}</button>`}).join('');
+ $c('cPartTxt').textContent=z.name+(z.st?'':' · 현재 사양');
+ $c('cCatList').innerHTML=CATS.map(c=>`<button data-c="${c}" class="${c===cat?'on':''}">${c}</button>`).join('');
+ $c('cMatList').innerHTML=`<button data-m="orig" class="${st.mat==='orig'?'on':''}">현재 사양</button>`+Object.entries(MAT).filter(([,d])=>d.cat===cat).map(([k,d])=>`<button data-m="${k}" class="${st.mat===k?'on':''}">${ball(d.color)}${d.name}</button>`).join('');
+ $c('cMatTxt').textContent=st.mat==='orig'?'현재 사양':MAT[st.mat].name;
+ $c('cColList').innerHTML=SWATCH.map(([c,n])=>`<button data-col="${c}" title="${n}" aria-label="${n}" style="background:${c}" class="${c===st.color.toLowerCase()?'on':''}"></button>`).join('');
+ const sw=SWATCH.find(([c])=>c===st.color.toLowerCase());$c('cColTxt').textContent=(sw?sw[1]+' ':'')+st.color.toUpperCase();
+ $c('cColPick').value=st.color;$c('cCol2Pick').value=st.color2;
+ $c('cFinList').innerHTML=Object.entries(FIN).map(([k,f])=>`<button data-f="${k}" class="${st.finish===k?'on':''}">${f.name}</button>`).join('');
+ $c('cFinTxt').textContent=FIN[st.finish].name;
+ $c('cPatList').innerHTML=Object.entries(PAT).map(([k,p])=>`<button data-p="${k}" class="${st.pat===k?'on':''}">${p.name}</button>`).join('');
+ $c('cPatTxt').textContent=PAT[st.pat].name;
+ $c('cPat2Row').hidden=st.pat==='orig'||st.pat==='none';
+ const SL=[['rough','거칠기',0,1],['metal','메탈릭',0,1],['coat','클리어코트',0,1],['op','불투명도',.05,1]].concat(st.pat!=='orig'&&st.pat!=='none'?[['patScale','텍스처 크기',.25,4],['patAmt','텍스처 강도',0,1]]:[]);
+ $c('cSliders').innerHTML=SL.map(([k,n,a,b])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="0.01" value="${st[k]}"><b>${(+st[k]).toFixed(2)}</b></label>`).join('');
+ $c('cCwList').innerHTML=COLORWAYS.map(c=>`<button data-cw="${c.id}" class="${c.id===cwOn?'on':''}"><span class="dots">${c.dots.map(d=>`<i style="background:${d}"></i>`).join('')}</span>${c.name}</button>`).join('');
+}
+$c('cmfS').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.ctab){document.querySelectorAll('#cmfS [data-ctab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#cmfS [data-cpane]').forEach(p=>p.hidden=p.dataset.cpane!==d.ctab);$c('cPartWrap').hidden=d.ctab==='cw'||d.ctab==='env';return}
+ if(d.i!==undefined){sel=+d.i;const z=Z(),st=z.st;if(st&&st.mat!=='orig')cat=MAT[st.mat].cat;
+  if(z.parts)highlight(z.parts);else if(curView!=='op1'&&!hudOn){toastEl.textContent='조작 시점1이나 리모컨 버튼으로 리모컨을 띄워 확인하세요';toastEl.style.opacity=1;toastT=2.2}
+  render();return}
+ if(d.c){cat=d.c;render();return}
+ if(d.m){const z=Z();if(d.m==='orig')z.st=null;else z.st=stFromMat(d.m);applyZone(z);cwOn=null;render();return}
+ if(d.col){edit(s=>s.color=d.col);return}
+ if(d.f){edit(s=>{s.finish=d.f;if(d.f!=='orig'){s.rough=FIN[d.f].rough;s.coat=FIN[d.f].coat}else{const o=Z().orig[0];s.rough=o.roughness;s.coat=o.clearcoat||0}});return}
+ if(d.p){edit(s=>s.pat=d.p);return}
+ if(d.cw){const c=COLORWAYS.find(x=>x.id===d.cw);ZONES.forEach(z=>{const v=c.z[z.id];z.st=v?stFromMat(v[0],v[1],v[2]):null;applyZone(z)});cwOn=c.id;render();return}
+ if(b.id==='cPartReset'){Z().st=null;applyZone(Z());render();return}
+ if(b.id==='cAllReset'){ZONES.forEach(z=>{z.st=null;applyZone(z)});cwOn='ref';render();return}
+});
+$c('cmfS').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.s){const k=t.dataset.s,v=+t.value;t.nextElementSibling.textContent=v.toFixed(2);const z=Z();if(!z.st)z.st=stFromOrig(z);z.st[k]=v;applyZone(z);cwOn=null;return}
+ if(t.id==='cColPick')edit(s=>s.color=t.value);
+ if(t.id==='cCol2Pick')edit(s=>s.color2=t.value);
+ if(t.id==='cEnv'){const v=+t.value;$c('cEnvTxt').textContent=v;scene.environmentIntensity=v/100;ovScene.environmentIntensity=v/100}
+});
+render();
+}
 
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;
  const dH=document.getElementById('dock').offsetHeight,cH=0;
