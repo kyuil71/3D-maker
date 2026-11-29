@@ -901,26 +901,23 @@ function fixPowerButton(root) {
     const geo = new THREE.LatheGeometry(pts, 72);
     btn.geometry.dispose(); btn.geometry = geo;
   }
-  if (icon?.isMesh) {
-    // 원본 아이콘이 약 3° 기울어 있어 한쪽이 버튼 속으로 묻힘 → 평면에 맞춰 수평으로 펴기
-    const P = icon.geometry.attributes.position, n = P.count, pos = new Float32Array(n * 3);
-    let sxx = 0, sxz = 0, szz = 0, sxy = 0, szy = 0, mx = 0, my = 0, mz = 0;
-    for (let i = 0; i < n; i++) { mx += P.getX(i); my += P.getY(i); mz += P.getZ(i); } mx /= n; my /= n; mz /= n;
-    for (let i = 0; i < n; i++) { const x = P.getX(i) - mx, y = P.getY(i) - my, z = P.getZ(i) - mz; sxx += x * x; sxz += x * z; szz += z * z; sxy += x * y; szy += z * y; }
-    const det = sxx * szz - sxz * sxz || 1, ax = (sxy * szz - szy * sxz) / det, az = (szy * sxx - sxy * sxz) / det;
-    for (let i = 0; i < n; i++) { const x = P.getX(i), z = P.getZ(i); pos[i * 3] = x; pos[i * 3 + 1] = P.getY(i) - (ax * (x - mx) + az * (z - mz)) - my; pos[i * 3 + 2] = z; }
-    icon.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); icon.geometry.computeVertexNormals(); icon.geometry.computeBoundingBox(); icon.geometry.computeBoundingSphere();
-    icon.userData.half = Math.max(...Array.from({length:n}, (_, i) => Math.abs(pos[i * 3 + 1])));
-  }
-  if (btn && icon) {
-    // 아이콘 세로획(로컬 -Z 방향)을 흡입구 쪽(-X)으로: 버튼 중심축을 기준으로 회전
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0));
-    const rel = icon.position.clone().sub(btn.position); rel.y = 0; rel.applyQuaternion(q);
-    icon.position.set(btn.position.x + rel.x, icon.position.y, btn.position.z + rel.z);
-    icon.quaternion.premultiply(q);
-    // 둥근 윗면(돔) 위에 아이콘이 살짝 올라앉도록 높이 맞춤
-    const iconHalf = (icon.userData.half ?? .0628) * icon.scale.y, surf = btn.position.y + .151 * btn.scale.y;
-    icon.position.y = surf + iconHalf * .9;
+  if (btn && icon?.isMesh) {
+    // 원본 아이콘 메시는 기울고 면이 거칠어 버튼 면과 겹쳐 지글거림 → 깨끗한 전원 아이콘을 새로 모델링
+    // 원(호) + 세로획, 끝은 둥글게. 세로획과 원의 틈은 흡입구 쪽(-X)을 향함
+    const rc = .0225, w = .0042, g = THREE.MathUtils.degToRad(42), ro = rc + w / 2, ri = rc - w / 2, h = w / 2;
+    const a0 = Math.PI + g, a1 = 3 * Math.PI - g;
+    const ring = new THREE.Shape();
+    ring.absarc(0, 0, ro, a0, a1, false);
+    ring.absarc(rc * Math.cos(a1), rc * Math.sin(a1), h, a1, a1 + Math.PI, false);
+    ring.absarc(0, 0, ri, a1, a0, true);
+    ring.absarc(rc * Math.cos(a0), rc * Math.sin(a0), h, a0 + Math.PI, a0 + 2 * Math.PI, false);
+    const x0 = -.0035, x1 = -.0285, bar = new THREE.Shape();
+    bar.moveTo(x0, -h); bar.lineTo(x1, -h); bar.absarc(x1, 0, h, -Math.PI / 2, -3 * Math.PI / 2, true); bar.lineTo(x0, h); bar.absarc(x0, 0, h, Math.PI / 2, -Math.PI / 2, true);
+    const geo = new THREE.ExtrudeGeometry([ring, bar], {depth:.0006, bevelEnabled:false, curveSegments:64});
+    geo.rotateX(-Math.PI / 2);   // 모양 평면 → 수평, 두께는 위(+Y)로
+    icon.geometry.dispose(); icon.geometry = geo;
+    icon.quaternion.identity(); icon.scale.setScalar(1);
+    icon.position.set(btn.position.x, btn.position.y + .151 * btn.scale.y + .00012, btn.position.z);
   }
 }
 
@@ -1203,7 +1200,7 @@ window.__sim = {S, SIM, U, THREE, camera, controls, scene, setView, frame, regio
 resize();
 try {
   await loadModel();
-  enterReady(true); syncRunUI();
+  SIM.mode = false; applyPower(); syncRunUI();   // 처음에는 먼지 없이 시작 · 작동 준비를 누르면 먼지가 깔림
   setView('full', true);
   camera.position.sub(controls.target).multiplyScalar(1.7).add(controls.target); controls.update();   // 멀리서 시작해 줌인
   setView('full');
