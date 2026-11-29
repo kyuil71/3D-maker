@@ -480,7 +480,7 @@ function build(sz){
  reg('cover',add(new RoundedBoxGeometry(cvW,cvH,cvD,2,0.002),M.cover,0,plateTop+cvH/2-0.001,Afront-Ath-cvD/2-0.0005));
 
  scene.add(tv);
- placeRemote();
+ placeRemote(s);
  renderer.shadowMap.needsUpdate=true;
 
  const cx=s.lift+s.h/2, R=2.6*(s.h/0.826)+0.5;
@@ -645,7 +645,8 @@ const bb=geo.boundingBox,hw=bb.max.x+0.00045,hh=bb.max.y+0.00045;
    손 높이 약 0.68m · 화면에서 약 0.78m · 오른손 쪽 약간 오른편, 윗단이 TV를 향하고 약 25° 들림 */
 const HOLD={x:0.12,y:0.68,z:0.78,pitch:0.44,yaw:0.12};
 remote.rotation.order='YXZ';
-function placeRemote(){remote.position.set(HOLD.x,HOLD.y,HOLD.z);remote.rotation.set(HOLD.pitch,HOLD.yaw,0)}
+/* 높이: TV 베젤 하단(패널 아래 끝)과 같은 높이 = 크기별 스탠드 띄움 높이 */
+function placeRemote(s){HOLD.y=s.lift;remote.position.set(HOLD.x,HOLD.y,HOLD.z);remote.rotation.set(HOLD.pitch,HOLD.yaw,0);renderer.shadowMap.needsUpdate=true}
 
 /* 버튼 누르기 (레이캐스트) — 지금은 눌림 애니메이션 + 이름 표시, 추후 TV 동작 연결 */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),toastEl=document.getElementById('toast');
