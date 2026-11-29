@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Micro RGB RH95 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter+Tight:wght@300;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 쇼룸 제품 상세 — 조용하고 정밀하게
+   IDEA: 삼성 공식 제품 사진 스튜디오(회색 콘크리트 무대 위 한 대의 TV)
+   PICTURE: 화면 전체가 WebGL 무대, 360° 회전 + 부위별 CMF 클로즈업
+   COLOUR and TYPE: 스튜디오 그레이, Space Graphite, 화면 색이 유일한 강조 / Inter Tight + Noto Sans KR
+   LAYOUT: 풀스크린 캔버스, 좌상단 타이틀, 우상단 CMF 카드, 하단 컨트롤 시트 */
+:root{color-scheme:light dark;--bg:light-dark(#d7d8da,#1b1c1e);--ink:light-dark(#141518,#eceef0);--sub:light-dark(#5b5f66,#9aa0a8);--glass:light-dark(rgba(255,255,255,.78),rgba(30,31,34,.78));--line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));--on:light-dark(#141518,#eceef0);--onink:light-dark(#fff,#141518);--hl:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+.hd{position:fixed;left:max(20px,3vw);top:max(16px,2.4vh);pointer-events:none}
+.hd small{display:block;color:var(--sub);font-size:13px}
+.hd h1{margin:2px 0 0;font:300 clamp(28px,4.4vw,48px)/1.05 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.01em}
+.hd h1 b{font-weight:500}
+.spec{position:fixed;right:max(14px,2vw);top:max(14px,2.4vh);width:300px;max-height:calc(100vh - 170px);overflow:auto;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px}
+.spec summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px;display:flex;align-items:center;justify-content:space-between}
+.spec summary::after{content:"＋";color:var(--sub);font-weight:400}.spec[open] summary::after{content:"－"}
+.spec h3{margin:10px 0 4px;font-size:12px;color:var(--sub);font-weight:500}
+.spec dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.spec dt{color:var(--sub)}.spec dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmf{width:100%;border-collapse:collapse;font-size:12.5px}
+.cmf td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
+.cmf td:first-child{font-weight:500;white-space:nowrap}
+.cmf td:last-child{color:var(--sub)}
+.cmf tr{cursor:pointer}.cmf tr:hover,.cmf tr.on{background:var(--hl)}
+.cmf .tag{display:inline-block;min-width:16px;padding:0 4px;border-radius:4px;background:var(--on);color:var(--onink);font-size:11px;text-align:center;margin-right:4px}
+.spec p{margin:8px 0 0;color:var(--sub);font-size:11.5px;line-height:1.45}
+.sheet{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(900px,calc(100% - 20px));background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px;padding:9px 12px;display:flex;flex-wrap:wrap;gap:7px 14px;align-items:center;justify-content:center}
+.grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.grp>span{color:var(--sub);font-size:12px;margin-right:2px}
+button,.up{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 13px "Noto Sans KR",sans-serif;min-height:38px;padding:0 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;position:relative}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+button:focus-visible,.up:focus-within{outline:2px solid #3b82f6;outline-offset:2px}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+input[type=range]{width:86px;accent-color:var(--ink)}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 120px);font-size:12px;color:var(--sub);pointer-events:none;transition:opacity .6s}
+
+.toast{position:fixed;left:50%;top:max(18px,2.4vh);transform:translateX(-50%);background:var(--on);color:var(--onink);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:14px}
+@media(max-width:700px){
+ .hd h1{font-size:26px}
+ .spec{left:10px;right:10px;width:auto;top:92px;max-height:46vh;padding:4px 12px}
+ .grp>span{display:none}
+ .sheet{gap:5px 8px;padding:7px}
+ button,.up{min-height:36px;padding:0 10px;font-size:12.5px}
+ .hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){.hint{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="load">3D 모델 불러오는 중…</div>
+<header class="hd"><small>Samsung · 2026</small><h1><b>Micro RGB</b> RH95</h1></header>
+
+<details class="spec" id="spec">
+ <summary id="specT">65형 · 치수와 CMF</summary>
+ <dl id="specL"></dl>
+ <h3>01 스탠드 · Infinity Air Stand</h3>
+ <table class="cmf"><tbody id="cmfStand"></tbody></table>
+ <h3>02 바디 · 프레임과 후면</h3>
+ <table class="cmf"><tbody id="cmfBody"></tbody></table>
+ <h3>03 리모컨 · 사진 기준</h3>
+ <table class="cmf"><tbody id="cmfRemote"></tbody></table>
+ <p>행을 누르면 해당 부위로 이동하며 강조됩니다. 미러 소재는 리뷰마다 유리/광택 플라스틱으로 상이, 스테인리스 등급·공법은 미공개.</p>
+</details>
+
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="hint" id="hint">드래그로 360° 회전 · 핀치/휠로 확대</div>
+
+<nav class="sheet" aria-label="보기 설정">
+ <div class="grp"><span>크기</span>
+  <button data-size="65" aria-pressed="true">65″</button>
+  <button data-size="75" aria-pressed="false">75″</button>
+  <button data-size="85" aria-pressed="false">85″</button>
+ </div>
+ <div class="grp"><span>시점</span>
+  <button data-view="front">정면</button>
+  <button data-view="side">측면</button>
+  <button data-view="back">후면</button>
+  <button data-view="hero">3/4</button>
+  <button data-view="stand">스탠드</button>
+  <button data-view="standSide">스탠드 옆</button>
+  <button data-view="standBack">스탠드 뒤</button>
+  <button data-view="ports">단자</button>
+  <button data-view="cables">케이블 경로</button>
+  <button data-view="remote">리모컨</button>
+  <button data-view="remoteSide">리모컨 옆</button>
+  <button id="flip" aria-pressed="false">리모컨 뒷면</button>
+ </div>
+ <div class="grp"><span>화면</span>
+  <button data-scr="photo" aria-pressed="true">사진</button>
+  <button data-scr="rgb" aria-pressed="false">RGB</button>
+  <button data-scr="off" aria-pressed="false">꺼짐</button>
+  <button id="cbl" aria-pressed="true">케이블</button>
+  <label class="up">내 이미지<input type="file" id="file" accept="image/*,video/*"></label>
+ </div>
+ <div class="grp"><span>회전</span>
+  <button id="spin" aria-pressed="true">자동</button>
+  <input type="range" id="speed" min="0.2" max="6" step="0.1" value="1.4" aria-label="회전 속도">
+ </div>
+</nav>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ── 공식 치수 (m). lift = 스탠드 포함 높이 − 본체 높이 ── */
+const SPEC={
+ 65:{w:1.4371,h:0.826,d:0.0296,sw:0.3555,sd:0.302,lift:0.064,vesa:[0.4,0.3],kg:'22.4 / 23.8',cm:163,est:false},
+ 75:{w:1.6588,h:0.9519,d:0.0298,sw:0.3556,sd:0.3491,lift:0.0673,vesa:[0.4,0.4],kg:'30.1 / 31.8',cm:189,est:false},
+ 85:{w:1.8806,h:1.077,d:0.0299,sw:0.3757,sd:0.3935,lift:0.0712,vesa:[0.4,0.4],kg:'—',cm:214,est:false}
+};
+/* ── CMF 사양표 (첨부 분석 자료) ── */
+const CMF_STAND=[
+ ['base','B','하부 베이스','스틸 기반 복합 구조','Space Graphite · 반무광 헤어라인'],
+ ['legs','','목 내부','스틸','하중 지지 (후면 2-리브)'],
+ ['mirror','A','목 전면','반사 소재','고광택 미러 마감'],
+ ['cover','','체결부 커버','플라스틱','블랙 계열'],
+ ['pads','','베이스 바닥','고무','미끄럼 방지']];
+const CMF_BODY=[
+ ['frame','','외곽 프레임 (측면)','알루미늄','다크 그레이 헤어라인 · 반광택 반사'],
+ ['strip','','하단 스트립','플라스틱','다크 컬러 (하단 5~6mm)'],
+ ['screen','','화면 표면','디스플레이','Glare Free 무반사'],
+ ['back','','후면 커버','플라스틱','Micro RGB 소자 모티브 미세 패턴'],
+ ['channel','','케이블 리세스','후면 커버 일체','단자 베이→트렌치→Y 채널→스탠드']];
+const CMF_REMOTE=[
+ ['remoteBody','','본체','플라스틱','매트 블랙 · 미세 텍스처'],
+ ['remoteKeys','','버튼','플라스틱','반광 돔 · 인쇄 아이콘'],
+ ['remoteSolar','','솔라 패널','태양전지 + 투명 커버','고광택 · 은은한 무지개 반사'],
+ ['remoteFlute','','하단 그립','본체 일체','세로 플루트']];
+const mm=v=>(v*1000).toFixed(1).replace('.0','');
+
+/* ── 렌더러 ── */
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+stage.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+const th=document.documentElement.dataset.theme;
+const dark=th==='dark'||(!th&&matchMedia('(prefers-color-scheme: dark)').matches);
+const BG=new THREE.Color(dark?0x1b1c1e:0xd7d8da);
+scene.background=BG;scene.fog=new THREE.Fog(BG,4,11);
+const pmrem=new THREE.PMREMGenerator(renderer);
+
+const camera=new THREE.PerspectiveCamera(32,1,0.01,50);
+camera.position.set(-1.9,0.9,2.85);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.08;
+controls.minDistance=0.18;controls.maxDistance=7;controls.maxPolarAngle=Math.PI*0.54;
+controls.autoRotate=true;controls.autoRotateSpeed=1.4;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x9a9ca0,1.1));
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(-2.2,3.6,2.4);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-1.4,right:1.4,top:1.4,bottom:-1.4,near:0.5,far:9});key.shadow.bias=-0.0003;key.shadow.radius=5;
+scene.add(key);
+const rim=new THREE.DirectionalLight(0xdfe6ff,1.0);rim.position.set(2.5,1.6,-2.5);scene.add(rim);
+const rear=new THREE.DirectionalLight(0xffffff,0.9);rear.position.set(-1.5,2.2,-3);scene.add(rear);
+
+/* ── 절차적 텍스처 ── */
+function canvasTex(w,h,fn,rep=true){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');fn(x,w,h);const t=new THREE.CanvasTexture(c);if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+const floorTex=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#8a8a8a';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const g=110+Math.random()*60|0;x.fillStyle=`rgba(${g},${g},${g},.25)`;x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}});
+floorTex.repeat.set(6,6);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshStandardMaterial({color:dark?0x2a2b2e:0xbfc0c2,roughness:0.85,roughnessMap:floorTex,bumpMap:floorTex,bumpScale:0.002}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+/* 헤어라인: u 방향 줄 */
+const hairline=canvasTex(1024,1024,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<4200;i++){const g=100+Math.random()*60|0;x.strokeStyle=`rgba(${g},${g},${g},.16)`;x.lineWidth=0.4+Math.random()*1.1;const y=Math.random()*h,x0=Math.random()*w*0.6;x.beginPath();x.moveTo(x0-200,y);x.lineTo(x0+200+Math.random()*w,y+(Math.random()-.5)*1.5);x.stroke()}});
+/* 후면 Micro RGB 모티브 체커 패턴: 타일 1장 = 30mm (2×2 셀) */
+const TILE=0.03;
+const checker=canvasTex(256,256,(x,w,h)=>{const c=w/2;
+ for(let j=0;j<2;j++)for(let i=0;i<2;i++){const a=(i+j)%2===0;x.fillStyle=a?'#858585':'#747474';x.fillRect(i*c,j*c,c,c);
+  if(!a){x.fillStyle='rgba(255,255,255,.05)';for(let yy=4;yy<c;yy+=8)for(let xx=4;xx<c;xx+=8)x.fillRect(i*c+xx,j*c+yy,3,3)}}
+ x.strokeStyle='rgba(0,0,0,.16)';x.lineWidth=2;for(let k=0;k<=2;k++){x.beginPath();x.moveTo(k*c,0);x.lineTo(k*c,h);x.stroke();x.beginPath();x.moveTo(0,k*c);x.lineTo(w,k*c);x.stroke()}
+ const d=x.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*12;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}x.putImageData(d,0,0)});
+checker.repeat.set(1/TILE,1/TILE);
+const checkerCol=checker.clone();checkerCol.colorSpace=THREE.SRGBColorSpace;checkerCol.needsUpdate=true;
+/* 라벨 스티커 (일반 바코드·문자 형태, 실제 정보 아님) */
+const labelTex=canvasTex(140,184,(x,w,h)=>{x.fillStyle='#eceae6';x.fillRect(0,0,w,h);x.fillStyle='#333';
+ for(let r=0;r<9;r++)x.fillRect(10,10+r*9,40+Math.random()*80,3);
+ for(let i=0;i<46;i++){const bw=1+Math.random()*2.5;x.fillRect(12+i*2.6,112,bw,34)}
+ x.fillRect(96,150,32,26);x.fillStyle='#eceae6';x.fillRect(100,154,24,18);x.fillStyle='#333';x.fillRect(104,158,16,10)},false);
+labelTex.colorSpace=THREE.SRGBColorSpace;
+
+/* ── CMF 재질 ── */
+const M={
+ base:new THREE.MeshPhysicalMaterial({color:0x6a6d73,metalness:1,roughness:0.42,roughnessMap:hairline,anisotropy:0.6,envMapIntensity:0.55}),
+ legs:new THREE.MeshStandardMaterial({color:0x3b3d41,metalness:0.8,roughness:0.42}),
+ mirror:new THREE.MeshStandardMaterial({color:0xeef0f3,metalness:1,roughness:0.012,envMapIntensity:1.15}),
+ wall:new THREE.MeshStandardMaterial({color:0x2c2a28,roughness:0.75,metalness:0.05}),
+ cover:new THREE.MeshStandardMaterial({color:0x1b1c1e,metalness:0,roughness:0.55}),
+ pads:new THREE.MeshStandardMaterial({color:0x0e0e0f,roughness:0.95}),
+ frame:new THREE.MeshPhysicalMaterial({color:0x5a5d62,metalness:1,roughness:0.24,roughnessMap:hairline,anisotropy:0.85,clearcoat:0.55,clearcoatRoughness:0.12,envMapIntensity:1.05}),
+ chan:new THREE.MeshStandardMaterial({color:0x2e2b29,roughness:0.8,metalness:0.05}),
+ clip:new THREE.MeshStandardMaterial({color:0x3a3633,roughness:0.6}),
+ cable:new THREE.MeshStandardMaterial({color:0x121214,roughness:0.45}),
+ cableLan:new THREE.MeshStandardMaterial({color:0x5d6b78,roughness:0.5}),
+ plug:new THREE.MeshStandardMaterial({color:0x1a1a1c,roughness:0.35,metalness:0.2}),
+ strip:new THREE.MeshStandardMaterial({color:0x151618,metalness:0.05,roughness:0.6}),
+ panelBlack:new THREE.MeshStandardMaterial({color:0x040405,roughness:0.3}),
+ back:new THREE.MeshStandardMaterial({color:0x6f6965,map:checkerCol,roughness:0.72,roughnessMap:checker,bumpMap:checker,bumpScale:0.0012,metalness:0.08}),
+ backTrim:new THREE.MeshStandardMaterial({color:0x5d5854,map:checkerCol,roughness:0.66,bumpMap:checker,bumpScale:0.0008,metalness:0.1}),
+ ychan:new THREE.MeshStandardMaterial({color:0x45423f,roughness:0.6,metalness:0.1}),
+ slot:new THREE.MeshStandardMaterial({color:0x050506,roughness:0.95}),
+ port:new THREE.MeshStandardMaterial({color:0x232325,roughness:0.6}),
+ ink:new THREE.MeshBasicMaterial({color:0xd8d8d8}),
+ portMetal:new THREE.MeshStandardMaterial({color:0x9a9ca0,metalness:1,roughness:0.35}),
+ label:new THREE.MeshStandardMaterial({map:labelTex,roughness:0.8})
+};
+const screenMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x000000,roughness:0.45,transparent:true,opacity:0.16,clearcoat:0.2,clearcoatRoughness:0.55,envMapIntensity:0.5,depthWrite:false});
+
+/* ── 화면 소스 ── */
+const loader=new THREE.TextureLoader();
+const tex={};
+const fit=t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+let mode='photo';
+tex.photo=fit(loader.load('screen.jpg',()=>{if(mode==='photo')setScreen('photo')}));
+tex.rgb=fit(canvasTex(1024,576,(x,w,h)=>{
+ const g=x.createLinearGradient(0,0,w,0);['#ff1a3c','#ff8a00','#ffe600','#18e05a','#00c8ff','#2a3bff','#b31aff','#ff1a3c'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));
+ x.fillStyle=g;x.fillRect(0,0,w,h);const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(255,255,255,.55)');v.addColorStop(.45,'rgba(255,255,255,0)');v.addColorStop(.55,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.92)');x.fillStyle=v;x.fillRect(0,0,w,h)},false));
+function setScreen(m){
+ mode=m;
+ if(m==='off'||!tex[m]){screenMat.map=null;screenMat.color.set(0x07080a)}else{screenMat.map=tex[m];screenMat.color.set(0xffffff)}
+ screenMat.needsUpdate=true;
+ document.querySelectorAll('[data-scr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scr===m));
+}
+
+/* ── 가상 거실 인테리어: 반사(환경맵) 전용, 배경으로는 표시하지 않음 ── */
+function buildRoomEnv(){
+ const room=new THREE.Scene();
+ const std=(c,r=0.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const glow=(r,g,b)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r,g,b)});
+ const box=(w,h,d,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.y=ry;room.add(m);return m};
+ /* 원목 마루 */
+ const wood=canvasTex(1024,1024,(x,w,h)=>{const pw=w/6;for(let i=0;i<6;i++)for(let j=0;j<4;j++){const off=(i%2)*h/8,t=150+Math.random()*30|0;x.fillStyle=`rgb(${t+30},${t-5},${t-50})`;x.fillRect(i*pw,j*h/4+off,pw,h/4);
+  for(let k=0;k<26;k++){x.strokeStyle=`rgba(90,55,25,${.06+Math.random()*.1})`;x.lineWidth=1+Math.random()*2;const yy=Math.random()*h;x.beginPath();x.moveTo(i*pw,j*h/4+off+Math.random()*h/4);x.bezierCurveTo(i*pw+pw*.3,yy,i*pw+pw*.6,yy,i*pw+pw,j*h/4+off+Math.random()*h/4);x.stroke()}
+  x.strokeStyle='rgba(60,35,15,.55)';x.lineWidth=2;x.strokeRect(i*pw,j*h/4+off,pw,h/4)}});
+ wood.colorSpace=THREE.SRGBColorSpace;wood.repeat.set(3,3.5);
+ const wall=std(0xe8e2d8,0.9);
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(6.4,2.7,7.6),[wall,wall,std(0xf4f1ec,0.95),new THREE.MeshStandardMaterial({map:wood,roughness:0.45}),wall,wall]);
+ shell.material.forEach(m=>m.side=THREE.BackSide);shell.position.set(0,1.35,2.55);room.add(shell);
+ /* 정면 큰 창: 하늘·정원 + 창살 + 리넨 커튼 */
+ const sky=canvasTex(512,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9cc6ec');g.addColorStop(.62,'#e9f2f8');g.addColorStop(.63,'#6f9a58');g.addColorStop(1,'#4d7340');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='#3f6b3a';for(let i=0;i<14;i++){const cx=Math.random()*w,r=20+Math.random()*30;x.beginPath();x.arc(cx,h*.6,r,0,Math.PI*2);x.fill()}},false);
+ sky.colorSpace=THREE.SRGBColorSpace;
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.9),new THREE.MeshBasicMaterial({map:sky,color:new THREE.Color(2.6,2.6,2.6)}));
+ win.position.set(0,1.3,6.33);win.rotation.y=Math.PI;room.add(win);
+ const frameM=std(0x2b2b2d,0.5,0.6);
+ for(const x of[-1.7,-0.57,0.57,1.7])box(0.05,1.95,0.08,frameM,x,1.3,6.3);
+ box(3.45,0.05,0.08,frameM,0,0.33,6.3);box(3.45,0.05,0.08,frameM,0,2.27,6.3);
+ const linen=std(0xf3efe6,1);
+ for(const sx of[-1,1])for(let i=0;i<5;i++)box(0.16,2.5,0.12,linen,sx*(1.85+i*0.13),1.3,6.18-(i%2)*0.05);
+ /* 소파 (TV를 바라봄) + 쿠션 */
+ const fab=std(0x8b8d90,1),fab2=std(0x9a9c9f,1);
+ box(2.5,0.42,0.98,fab,0,0.21,3.6);box(2.5,0.5,0.22,fab,0,0.62,4.0);
+ for(const sx of[-1,1])box(0.22,0.62,0.98,fab,sx*1.25,0.31,3.6);
+ for(let i=0;i<3;i++)box(0.74,0.14,0.8,fab2,(i-1)*0.76,0.49,3.52);
+ box(0.45,0.42,0.14,std(0xc89a3a,1),-0.75,0.72,3.8,0.2);box(0.42,0.4,0.14,std(0xb5603b,1),0.82,0.71,3.82,-0.25);
+ /* 러그·커피 테이블·화병 */
+ const rug=canvasTex(512,360,(x,w,h)=>{x.fillStyle='#cfcbc4';x.fillRect(0,0,w,h);x.strokeStyle='#8f8a82';x.lineWidth=10;x.strokeRect(22,22,w-44,h-44);x.lineWidth=3;x.strokeRect(44,44,w-88,h-88)},false);
+ rug.colorSpace=THREE.SRGBColorSpace;
+ const rg=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2),new THREE.MeshStandardMaterial({map:rug,roughness:1}));rg.rotation.x=-Math.PI/2;rg.position.set(0,0.004,2.4);room.add(rg);
+ const walnut=std(0x5e3f2a,0.55);
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.04,48),walnut);top.position.set(0,0.42,2.3);room.add(top);
+ for(let i=0;i<3;i++){const a=i*Math.PI*2/3;box(0.035,0.4,0.035,std(0x1d1d1f,0.5,0.5),Math.cos(a)*0.38,0.2,2.3+Math.sin(a)*0.38)}
+ const vase=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.09,0.24,24),std(0xd9d4ca,0.3));vase.position.set(0.15,0.56,2.25);room.add(vase);
+ /* 왼쪽 벽: 책장 + 플로어 램프 */
+ const oak=std(0xa88760,0.6);
+ box(0.36,2.05,1.7,oak,-3.0,1.03,2.2);
+ for(let s=0;s<5;s++){const y=0.12+s*0.42;box(0.34,0.025,1.66,oak,-2.98,y,2.2);
+  let z=1.42;while(z<2.95){const bw=0.03+Math.random()*0.05,bh=0.22+Math.random()*0.12;const hue=[0xb24a3a,0x2f5d7c,0xd8c7a0,0x3e6b4f,0x222428,0xc49a3e,0x7a5c8f][Math.random()*7|0];box(0.24,bh,bw,std(hue,0.8),-2.92,y+bh/2+0.013,z);z+=bw+0.006}}
+ box(0.03,1.55,0.03,std(0x1c1c1e,0.4,0.7),-1.75,0.78,3.9);
+ const shade=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.22,0.3,32,1,true),glow(3.2,2.6,1.9));shade.position.set(-1.75,1.62,3.9);room.add(shade);
+ /* 오른쪽 벽: 액자 두 점 + 화분 */
+ const art=(cols,w,h,y,z)=>{const t=canvasTex(256,256*h/w|0,(x,W,H)=>{x.fillStyle='#f1ede4';x.fillRect(0,0,W,H);cols.forEach((c,i)=>{x.fillStyle=c;x.fillRect(30+i*20,30+i*30,W-90,H*.35)})},false);t.colorSpace=THREE.SRGBColorSpace;
+  box(0.04,h+0.06,w+0.06,std(0x1b1b1c,0.5),3.17,y,z);const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:0.9}));p.position.set(3.14,y,z);p.rotation.y=-Math.PI/2;room.add(p)};
+ art(['#d26a3c','#2d4f6e','#e0b84a'],0.9,1.1,1.5,1.6);art(['#4b6b52','#c7c0b0'],0.6,0.8,1.45,2.6);
+ const pot=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.16,0.42,24),std(0xd6d1c7,0.6));pot.position.set(2.6,0.21,5.4);room.add(pot);
+ for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(0.22+Math.random()*0.1,14,10),std(0x3f6d3a,0.8));f.position.set(2.6+(Math.random()-.5)*0.4,0.75+Math.random()*0.7,5.4+(Math.random()-.5)*0.4);room.add(f)}
+ /* TV 뒤 벽: 우드 슬랫 + 낮은 수납장 */
+ for(let i=-12;i<=12;i++)box(0.05,2.6,0.04,std(0xc2a582,0.65),i*0.1,1.3,-1.2);
+ box(2.2,0.42,0.42,std(0xeeebe5,0.5),0,0.21,-1.0);
+ /* 천장 다운라이트 + 조명 */
+ for(const x of[-1.6,0,1.6])for(const z of[0.8,3.0,5.0]){const c=new THREE.Mesh(new THREE.CircleGeometry(0.07,24),glow(6,5.4,4.6));c.rotation.x=Math.PI/2;c.position.set(x,2.695,z);room.add(c)}
+ room.add(new THREE.HemisphereLight(0xfff6ea,0x8a7660,1.3));
+ const sun=new THREE.DirectionalLight(0xfff4e0,2.2);sun.position.set(0.6,2.2,7);sun.target.position.set(0,0,0);room.add(sun,sun.target);
+ const lamp=new THREE.PointLight(0xffc98a,3,6,1.5);lamp.position.set(-1.75,1.55,3.9);room.add(lamp);
+ const ceil=new THREE.PointLight(0xfff1dc,2.5,8,1.5);ceil.position.set(0,2.4,2.5);room.add(ceil);
+ /* TV 위치에서 큐브맵으로 굽기 → PMREM */
+ const rt=new THREE.WebGLCubeRenderTarget(512,{type:THREE.HalfFloatType});
+ const cc=new THREE.CubeCamera(0.05,30,rt);cc.position.set(0,0.5,0.25);
+ cc.update(renderer,room);
+ const env=pmrem.fromCubemap(rt.texture).texture;
+ room.traverse(o=>{o.geometry&&o.geometry.dispose()});
+ return env;
+}
+scene.environment=buildRoomEnv();
+scene.environmentIntensity=1;
+
+/* ── 지오메트리 도우미 ── */
+function planarUV(geo,a='x',b='y',scale=1){const p=geo.attributes.position,uv=new Float32Array(p.count*2);
+ for(let i=0;i<p.count;i++){uv[2*i]=p['get'+a.toUpperCase()](i)*scale;uv[2*i+1]=p['get'+b.toUpperCase()](i)*scale}
+ geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));return geo}
+/* (z,y) 측면 프로파일을 x 방향 폭으로 돌출 */
+function profileX(pts,width,bevel=0){const sh=new THREE.Shape(pts.map(([z,y])=>new THREE.Vector2(z,y)));
+ const g=new THREE.ExtrudeGeometry(sh,{depth:width,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2,curveSegments:12});
+ g.translate(0,0,-width/2);g.rotateY(-Math.PI/2);return g}
+function rrect(x0,y0,x1,y1,r){const s=new THREE.Shape();s.moveTo(x0+r,y0);s.lineTo(x1-r,y0);s.quadraticCurveTo(x1,y0,x1,y0+r);s.lineTo(x1,y1-r);s.quadraticCurveTo(x1,y1,x1-r,y1);s.lineTo(x0+r,y1);s.quadraticCurveTo(x0,y1,x0,y1-r);s.lineTo(x0,y0+r);s.quadraticCurveTo(x0,y0,x0+r,y0);return s}
+
+/* 헤어라인이 각 면의 긴 방향을 따르도록 UV 재배치 */
+function frameUV(g){const p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2),k=1/0.35;
+ for(let i=0;i<p.count;i++){const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i));
+  if(nx>0.6){uv[2*i]=p.getY(i)*k;uv[2*i+1]=p.getZ(i)*k*8}else if(ny>0.6){uv[2*i]=p.getX(i)*k;uv[2*i+1]=p.getZ(i)*k*8}else{uv[2*i]=p.getX(i)*k;uv[2*i+1]=p.getY(i)*k}}
+ g.setAttribute('uv',new THREE.BufferAttribute(uv,2));return g}
+
+/* ── 모델 ── */
+let tv=null,size=65,parts={},focus={},showCables=true,cablesRef=null;
+function build(sz){
+ const s=SPEC[sz];size=sz;parts={};
+ if(tv){scene.remove(tv);tv.traverse(o=>o.geometry&&o.geometry.dispose())}
+ tv=new THREE.Group();
+ const reg=(k,m)=>{(parts[k]=parts[k]||[]).push(m);return m};
+ const add=(geo,mat,x,y,z,parent=tv,shadow=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m};
+
+ /* 패널 측면(측면 사진 실측): 앞 프레임 모듈 63% + 뒤 바디 37%, 뒤 바디 상단은 약 28mm 아래에서 시작 */
+ const P=new THREE.Group();P.position.set(0,s.lift+s.h/2,0);tv.add(P);
+ const T=+(s.d*0.37).toFixed(4), fd=s.d-T;
+ const zF=s.d/2, zO=-s.d/2;            /* 화면 앞면 / 후면 바깥면 */
+ reg('frame',add(frameUV(new RoundedBoxGeometry(s.w,s.h,fd,4,0.0022)),M.frame,0,0,zF-fd/2,P));
+ const bT=0.0012,bB=0.0055;
+ add(new THREE.PlaneGeometry(s.w-0.0012,s.h-0.0012),M.panelBlack,0,0,zF+0.0002,P,false);
+ reg('screen',add(new THREE.PlaneGeometry(s.w-2*bT,s.h-bT-bB),screenMat,0,(bB-bT)/2,zF+0.0004,P,false));
+ const gl=add(new THREE.PlaneGeometry(s.w-0.0012,s.h-0.0012),glassMat,0,0,zF+0.0007,P,false);gl.renderOrder=2;
+ reg('strip',add(new THREE.PlaneGeometry(s.w-0.003,bB-0.0012),M.strip,0,-s.h/2+bB/2+0.0003,zF+0.0006,P,false));
+ reg('strip',add(new RoundedBoxGeometry(0.042,0.006,0.014,2,0.002),M.strip,s.w*0.444,-s.h/2-0.0025,zF-0.008,P));
+
+ /* ── 뒤 바디: 케이블 라우팅 리세스 ──
+    원리: 포트는 측면을 향해 단자 베이 안에 숨어 있고, 꽂힌 케이블은 바디 안으로 파인 채널을 따라
+    단자 베이 → 하단 가로 트렌치 → 중앙 Y 퍼널 → 세로 채널 → 스탠드 체결부 커버로 내려간다.
+    케이블이 후면 바깥면보다 튀어나오지 않아 벽걸이 밀착과 깔끔한 후면을 동시에 만든다. */
+ const BX=px=>-((px-135)/940-0.5)*s.w, BY=py=>(0.5-(py-45)/533)*s.h;
+ const V=pts=>pts.map(([a,b])=>new THREE.Vector2(BX(a),BY(b)));
+ const pw=(a,b)=>Math.abs(BX(a)-BX(b)), ph=(a,b)=>Math.abs(BY(a)-BY(b));
+ /* 깊이 (바깥면 기준, m) */
+ const dUp=0.0015,dC=0.0025,dBay=0.010,dTr=0.008,dY=0.008,dPwr=0.009,dBR=0.004;
+ const U=[[205,66],[432,66],[432,128],[772,128],[772,66],[1000,66],[1000,448],[648,448],[617,481],[617,568],[583,568],[583,481],[552,448],[205,448]];
+ const BR=[[990,535],[1035,535],[1035,566],[990,566]];
+ const slabShape=rrect(-(s.w/2-0.015),-s.h/2+0.004,s.w/2-0.015,s.h/2-0.028,0.006);
+ slabShape.holes.push(new THREE.Path(V(U)),new THREE.Path(V(BR)));
+ reg('back',add(new THREE.ExtrudeGeometry(slabShape,{depth:T,bevelEnabled:false,curveSegments:6}),[M.back,M.wall],0,0,zO,P));
+ const floor=(pts,depth,mat=M.back,key='back')=>{const sh=new THREE.Shape(V(pts));
+  return reg(key,add(new THREE.ExtrudeGeometry(sh,{depth:T-depth,bevelEnabled:false}),[mat,M.wall],0,0,zO+depth,P))};
+ /* 얕은 패널(시각적 분할) */
+ floor([[205,66],[432,66],[432,128],[300,128],[300,190],[205,190]],dUp,M.backTrim);
+ floor([[772,66],[1000,66],[1000,190],[905,190],[905,128],[772,128]],dUp,M.backTrim);
+ floor([[300,128],[905,128],[905,190],[1000,190],[1000,423],[797,423],[797,368],[760,368],[760,423],[300,423]],dC,M.back);
+ /* 케이블 경로 (서로 이어진 깊은 리세스) */
+ floor([[205,190],[300,190],[300,448],[205,448]],dBay,M.chan,'channel');                 /* ① 단자 베이 */
+ floor([[300,423],[1000,423],[1000,448],[300,448]],dTr,M.chan,'channel');                 /* ② 하단 가로 트렌치 */
+ floor([[760,368],[797,368],[797,423],[760,423]],dPwr,M.chan,'channel');                  /* ③ 전원 인렛 포켓 (트렌치로 열림) */
+ floor([[552,448],[648,448],[617,481],[617,568],[583,568],[583,481]],dY,M.chan,'channel'); /* ④ Y 퍼널 + 세로 채널 */
+ floor(BR,dBR,M.port);
+ const onFloor=d=>zO+d-0.0002;
+ const backPlane=(w,h,x,y,z,mat)=>{const m=add(new THREE.PlaneGeometry(w,h),mat,x,y,z,P,false);m.rotation.y=Math.PI;return m};
+ /* 상단 스피커 슬릿 */
+ for(const [a,b] of [[212,428],[778,996]])for(let x0=a;x0<b-6;x0+=24)backPlane(pw(x0,x0+18),0.0022,BX(x0+9),BY(72),onFloor(dUp),M.slot);
+ /* VESA 홀 + 커버 나사 */
+ const vy=BY(284);
+ for(const sx of[-1,1])for(const sy of[-1,1]){const c=add(new THREE.CircleGeometry(0.0055,24),M.slot,sx*s.vesa[0]/2,vy+sy*s.vesa[1]/2,onFloor(dC),P,false);c.rotation.y=Math.PI}
+ for(const [a,b] of [[255,153],[948,155]]){const c=add(new THREE.CircleGeometry(0.004,20),M.slot,BX(a),BY(b),onFloor(dUp),P,false);c.rotation.y=Math.PI}
+ /* 트렌치 바닥 가이드 리브(사진의 가로 줄) */
+ for(const [a,b] of [[305,552],[648,760],[797,995]])for(let r=0;r<3;r++)add(new THREE.BoxGeometry(pw(a,b),0.0012,0.0018),M.wall,BX((a+b)/2),BY(428+r*8),zO+dTr-0.0009,P,false);
+ /* 케이블 클립: 트렌치를 가로지르는 브리지 (바깥면 높이) */
+ const clipXs=[380,470,700,880];
+ for(const cx0 of clipXs)reg('channel',add(new THREE.BoxGeometry(0.012,ph(423,448)+0.002,0.0016),M.clip,BX(cx0),BY(435.5),zO+0.0008,P));
+ /* 세로 채널 분리 리브 4개 */
+ for(let i=-2;i<=2;i++)add(new THREE.BoxGeometry(0.002,ph(486,566),0.004),M.wall,BX(600)+i*0.0112,BY(526),zO+dY-0.002,P,false);
+
+ /* 단자 베이: 라벨 + 측면(베이 안쪽)을 향한 포트 칼럼 — 포트가 뒤를 보지 않으므로 플러그가 바깥면을 넘지 않음 */
+ reg('back',backPlane(pw(222,262),ph(208,262),BX(242),BY(235),onFloor(dBay),M.label));
+ const colX=(BX(284)+BX(300))/2,colW=pw(284,300),colH=ph(195,405),colY=BY(300),colD=dBay-dC,colZ=zO+dC+colD/2;
+ reg('back',add(new THREE.BoxGeometry(colW,colH,colD),M.port,colX,colY,colZ,P));
+ const face=BX(284)+0.0004;
+ const legend=y=>{const m=add(new THREE.PlaneGeometry(colW*0.55,0.0022),M.ink,colX,y,zO+dC-0.0003,P,false);m.rotation.y=Math.PI};
+ const portYs=[];
+ const sock=(w,h,y,name,metal=true)=>{legend(y);portYs.push([name,y]);add(new THREE.BoxGeometry(0.001,h,w),M.slot,face,y,colZ,P,false);if(metal)add(new THREE.BoxGeometry(0.0012,h*0.45,w*0.7),M.portMetal,face-0.0002,y,colZ,P,false)};
+ let py0=colY+colH/2-0.022;
+ for(let i=0;i<4;i++){sock(0.0045,0.0145,py0,'hdmi'+i);py0-=0.024}
+ py0-=0.006;sock(0.0045,0.0125,py0,'usb0');py0-=0.02;sock(0.0045,0.0125,py0,'usb1');
+ py0-=0.024;sock(0.0055,0.013,py0,'lan',false);
+ py0-=0.022;sock(0.004,0.007,py0,'opt',false);
+ py0-=0.02;{const c=add(new THREE.CylinderGeometry(0.0022,0.0022,0.004,16),M.portMetal,face+0.0018,py0,colZ,P);c.rotation.z=Math.PI/2}
+ /* 전원 인렛: 아래(트렌치 쪽)를 향함 */
+ const pwrX=BX(778.5),pwrY=BY(372);
+ add(new THREE.BoxGeometry(0.02,0.004,0.006),M.port,pwrX,pwrY,zO+dPwr-0.003,P,false);
+
+ /* ── 케이블 (토글): 리세스 안에서만 지나가 바깥면 아래에 머묾 ── */
+ const cables=new THREE.Group();cables.name='cables';P.add(cables);
+ const yTr=[BY(429),BY(435.5),BY(442)], xY=BX(600), yBot=-s.h/2-0.006, zCover=-0.017;
+ const cable=(pts,r,mat)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),false,'catmullrom',0.15);
+  const m=new THREE.Mesh(new THREE.TubeGeometry(curve,160,r,10,false),mat);m.castShadow=true;cables.add(m);
+  /* 플러그 바디 */
+  const a=pts[0],b=pts[1];const plug=new THREE.Mesh(new THREE.BoxGeometry(0.02,r*3.2,r*2.6),M.plug);plug.position.set((a[0]+b[0])/2,a[1],a[2]);cables.add(plug);return m};
+ const bayIn=BX(267), lanes=[xY+0.0168,xY+0.0056,xY-0.0056,xY-0.0168];
+ const routeFromPort=(y,r,lane,trY,mat)=>{const z=zO+dBay-r-0.0006,zt=zO+dTr-r-0.0004;
+  return cable([[face,y,colZ],[face+0.02,y,colZ],[bayIn,y-0.01,z],[bayIn,BY(430),z],[BX(300)-0.004,trY,zt],[xY+0.03,trY,zt],[lane,BY(470),zO+dY-r-0.0004],[lane,BY(560),zO+dY-r-0.0004],[lane,yBot+0.004,zCover+0.004],[lane,yBot,zCover]],r,mat)};
+ const pyOf=n=>portYs.find(p=>p[0]===n)[1];
+ routeFromPort(pyOf('hdmi0'),0.0034,lanes[0],yTr[0],M.cable);
+ routeFromPort(pyOf('hdmi2'),0.0034,lanes[1],yTr[1],M.cable);
+ routeFromPort(pyOf('lan'),0.0026,lanes[2],yTr[2],M.cableLan);
+ {const r=0.0036,zt=zO+dTr-r-0.0004;
+  cable([[pwrX,pwrY,zO+dPwr-0.003],[pwrX,pwrY-0.02,zO+dPwr-0.003],[pwrX,BY(440),zt],[xY-0.03,BY(440),zt],[lanes[3],BY(470),zO+dY-r-0.0004],[lanes[3],BY(560),zO+dY-r-0.0004],[lanes[3],yBot+0.004,zCover+0.004],[lanes[3],yBot,zCover]],r,M.cable)}
+ cables.visible=showCables;
+ cablesRef=cables;
+ const cableFocus=[colX,s.lift+s.h/2+BY(430),zO];
+
+ /* ── Infinity Air Stand (측면 사진 비율) ── */
+ const padH=0.0025;
+ const legW=0.022*Math.min(1.15,s.sw/0.3555), legD0=0.0195, legD1=0.0065;
+ const Afront=zF-0.0188, Ath=0.003;      /* A는 뒤 바디 바로 아래 */
+ const zf=zF+0.507*(s.sd-s.d), zr=zO-0.493*(s.sd-s.d);
+ const tP=0.013,tE=0.006;                 /* B: 목 부근 13mm → 앞·뒤 끝 6mm, 끝은 둥글게 */
+ const pkF=Afront+0.004, pkR=zO-legD0-0.004;
+ const prof=[[zr+0.004,0],[zf-0.004,0],[zf,0.0022],[zf-0.002,tE-0.001],[zf-0.008,tE],[pkF,tP],[pkR,tP],[zr+0.008,tE],[zr+0.002,tE-0.001],[zr,0.0022]];
+ reg('base',add(planarUV(profileX(prof,s.sw,0.0005),'x','z',1/0.35),M.base,0,padH,0));
+ const plateTop=padH+tP;
+ /* 바닥 고무: 앞쪽 넓은 패드, 뒤쪽 좁은 패드 (측면 사진) */
+ const k=s.sd/0.302;
+ for(const sx of[-1,1]){
+  reg('pads',add(new THREE.BoxGeometry(0.045,padH,0.065*k),M.pads,sx*(s.sw/2-0.04),padH/2,zf-0.015*k-0.0325*k));
+  reg('pads',add(new THREE.BoxGeometry(0.045,padH,0.019*k),M.pads,sx*(s.sw/2-0.04),padH/2,zr+0.014*k+0.0095*k))}
+ /* A: 미러 시트 — 판 폭과 거의 같고, 판 위에서 패널 하단까지 */
+ const Aw=s.sw-0.006, Ah=s.lift-plateTop-0.0006;
+ reg('mirror',add(new THREE.BoxGeometry(Aw,Ah,Ath),M.mirror,0,plateTop+Ah/2,Afront-Ath/2));
+ const r=0.006,fil=[[0,0]];for(let i=0;i<=10;i++){const t=i/10*Math.PI/2;fil.push([r-r*Math.cos(t),r-r*Math.sin(t)])}
+ reg('mirror',add(profileX(fil.map(([z,y])=>[Afront+z,plateTop+y]),Aw),M.mirror,0,0,0));
+ /* 목 내부 스틸 리브: 판 양끝에 정렬, 뒤 바디에 밀착, 깊이 19.5 → 6.5mm */
+ const legTop=s.lift+0.1716*s.h, legX=s.sw/2-legW/2-0.003;
+ for(const sx of[-1,1])reg('legs',add(profileX([[zO,plateTop-0.003],[zO-legD0,plateTop-0.003],[zO-legD1,legTop],[zO,legTop]],legW,0.0005),M.legs,sx*legX,0,0));
+ /* 체결부 커버: 리브 사이, A 뒤쪽 */
+ const cvW=2*legX-legW-0.002,cvH=s.lift-plateTop+0.008,cvD=0.02;
+ reg('cover',add(new RoundedBoxGeometry(cvW,cvH,cvD,2,0.002),M.cover,0,plateTop+cvH/2-0.001,Afront-Ath-cvD/2-0.0005));
+
+ scene.add(tv);
+ placeRemote(s);
+ renderer.shadowMap.needsUpdate=true;
+
+ const cx=s.lift+s.h/2, R=2.6*(s.h/0.826)+0.5;
+ const portW=new THREE.Vector3(colX,cx+colY,zO);
+ focus={
+  front:[[0,cx-0.05,0],[0,0.02,R]], side:[[0,cx-0.05,0],[R*0.85,0.1,0.25]], back:[[0,cx-0.05,0],[0,0.08,-R]],
+  hero:[[0,cx-0.05,0],[-R*0.55,0.42,R*0.8]],
+  stand:[[0,s.lift*0.5,0.02],[-0.32,0.17,0.5]], standBack:[[0,s.lift+0.05,-0.03],[0.42,0.22,-0.8]],
+  standSide:[[0,s.lift*0.9,0],[s.w/2+0.55,0.02,0.0]],
+  cables:[cableFocus,[0.42,0.1,-0.6]],
+  remote:[[remote.position.x,0.004,remote.position.z+0.028],[0.0,0.44,0.05]], remoteSide:[[remote.position.x,0.005,remote.position.z],[-0.3,0.035,0.0]], channel:[cableFocus,[0.42,0.1,-0.6]],
+  ports:[[portW.x-0.02,portW.y,portW.z],[0.3,0.04,-0.34]],
+  base:[[0,0.01,0.03],[-0.28,0.24,0.42]], legs:[[0,s.lift+0.04,-0.03],[0.38,0.1,-0.42]], mirror:[[0,s.lift*0.5,0],[-0.12,0.08,0.42]],
+  cover:[[0,s.lift*0.6,-0.03],[0.12,0.1,-0.45]], pads:[[s.sw/2-0.04,0.0,zf-0.05],[-0.1,0.02,0.32]],
+  frame:[[s.w/2,cx+s.h/2-0.05,0],[0.35,0.12,0.4]], strip:[[s.w*0.3,s.lift+0.01,0],[-0.2,0.06,0.55]],
+  screen:[[0,cx,0],[0,0,R*0.75]], back2:[[-s.w*0.1,cx+0.05,0],[0.35,0.2,-R*0.65]]
+ };
+ focus.remoteBody=focus.remoteKeys=focus.remoteSolar=focus.remote;focus.remoteFlute=focus.remoteSide;
+ document.getElementById('specT').textContent=`${sz}형 (${s.cm} cm) · 치수와 CMF`;
+ const rows=[['가로',mm(s.w)+' mm'],['세로',mm(s.h)+' mm'],['두께',mm(s.d)+' mm'],['스탠드 포함 높이',mm(s.h+s.lift)+' mm'],['스탠드 (가로×깊이)',`${mm(s.sw)}×${mm(s.sd)}`],['무게 (kg)',s.kg]];
+ document.getElementById('specL').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size==sz));
+ controls.target.set(...focus.hero[0]);
+}
+
+/* ── 리모컨 (사진 실측: 앞면 사진 길이 1600px·폭 416px, 옆면 사진 길이 1795px·두께 125~132px · 길이 156mm 가정) ──
+   버튼마다 개별 메시 + userData.action → 이후 TV 조작 시뮬레이션에서 레이캐스트로 연결 */
+const RL=0.156, RW=416*RL/1600, RT=128*RL/1795;
+const remoteButtons=[];
+const remote=new THREE.Group();          /* 바닥 위치·방향 */
+const remoteFlip=new THREE.Group();      /* 뒤집기 애니메이션 (긴 축 회전) */
+remote.add(remoteFlip);scene.add(remote);
+let remoteFlipTarget=0;
+{
+ const S=RW/416, FX=px=>(px-286)*S, FY=py=>(0.5-(py-480)/1600)*RL; /* 앞면 사진 px → m */
+ const lay=new THREE.Group();lay.rotation.x=-Math.PI/2;remoteFlip.add(lay); /* 로컬 +y=윗단(IR) → TV 쪽, +z=앞면 → 위 */
+ const fine=canvasTex(256,256,(x,w,h)=>{const d=x.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=110+Math.random()*40;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)});
+ const RM={
+  body:new THREE.MeshPhysicalMaterial({color:0x232427,roughness:0.72,roughnessMap:fine,bumpMap:fine,bumpScale:0.00015,sheen:0.3,sheenColor:new THREE.Color(0x30333a)}),
+  btn:new THREE.MeshPhysicalMaterial({color:0x3a3b41,roughness:0.36,clearcoat:0.35,clearcoatRoughness:0.35}),
+  ring:new THREE.MeshPhysicalMaterial({color:0x36373c,roughness:0.28,clearcoat:0.5,clearcoatRoughness:0.25}),
+  ok:new THREE.MeshPhysicalMaterial({color:0x151618,roughness:0.22,clearcoat:0.6,clearcoatRoughness:0.2}),
+  ir:new THREE.MeshPhysicalMaterial({color:0x0a0a0b,roughness:0.08,clearcoat:1}),
+  solar:new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0.2,metalness:0,clearcoat:1,clearcoatRoughness:0.04,iridescence:0.3,envMapIntensity:1.3}),
+  port:new THREE.MeshStandardMaterial({color:0x050506,roughness:0.9}),
+  gap:new THREE.MeshBasicMaterial({color:0x050506}),
+  flute:new THREE.MeshPhysicalMaterial({color:0x1b1c1e,roughness:0.6})
+ };
+ /* ── 본체 형상: 옆면 사진(왼쪽 사이드) 실측 프로파일 × 앞면 사진 평면 폭으로 단면 로프트 ──
+    옆면 [y, 뒷면 x, 앞면 x] (px). 윗단은 뒤쪽이 더 크게, 아랫단은 앞쪽으로 치우쳐 둥글게 말려 들어감 */
+ const SIDE=[[64,411,411],[68,387,435],[76,372,448],[84,364,454],[92,358,458],[100,354,461],[108,350,463],[116,347,464],[124,345,465],[132,343,466],[148,342,466],
+  [1768,342,473],[1776,345,473],[1784,346,473],[1792,348,472],[1800,351,470],[1808,354,468],[1816,358,467],[1824,363,464],[1832,369,461],[1840,377,457],[1848,387,451],[1856,405,436],[1859,420,421]];
+ /* 앞면 평면 폭 비율 [y, 폭/416] — 윗단 실측, 아랫단은 그림자 때문에 윗단을 대칭 적용 */
+ const PT=[[480,0.60],[488,0.832],[496,0.885],[504,0.923],[512,0.95],[520,0.969],[528,0.981],[536,0.99],[552,0.995],[600,1]];
+ const PLAN=[...PT,...PT.slice().reverse().map(([y,w])=>[2560-y,w])];
+ const sS=RL/1795, NEXP=4.5, P=2/NEXP;
+ const lerpT=(tab,v,col)=>{if(v<=tab[0][0])return tab[0][col];for(let i=1;i<tab.length;i++)if(v<=tab[i][0]){const [y0]=tab[i-1],[y1]=tab[i],k=(v-y0)/(y1-y0);return tab[i-1][col]+(tab[i][col]-tab[i-1][col])*k}return tab[tab.length-1][col]};
+ const sec=t=>{t=Math.min(1,Math.max(0,t));const ys=64+t*1795,zb=(lerpT(SIDE,ys,1)-341)*sS-RT/2,zfr=(lerpT(SIDE,ys,2)-341)*sS-RT/2;
+  return {hw:lerpT(PLAN,480+t*1600,1)*RW/2,zc:(zfr+zb)/2,ht:Math.max(1e-6,(zfr-zb)/2)}};
+ const tOf=y=>0.5-y/RL;
+ const zFront=(x,y)=>{const q=sec(tOf(y)),u=Math.min(1,Math.abs(x)/q.hw);return q.zc+q.ht*Math.pow(1-Math.pow(u,NEXP),1/NEXP)};
+ const zBack=(x,y)=>{const q=sec(tOf(y)),u=Math.min(1,Math.abs(x)/q.hw);return q.zc-q.ht*Math.pow(1-Math.pow(u,NEXP),1/NEXP)};
+ const ts=[];for(let t=0;t<0.06;t+=0.002)ts.push(t);for(let t=0.06;t<0.94;t+=0.01)ts.push(t);for(let t=0.94;t<=1.0001;t+=0.002)ts.push(Math.min(1,t));
+ const NS=72,pos=[],idx=[];
+ for(const t of ts){const q=sec(t),y=(0.5-t)*RL;for(let j=0;j<NS;j++){const a=j/NS*Math.PI*2,c=Math.cos(a),s2=Math.sin(a);
+  pos.push(q.hw*Math.sign(c)*Math.pow(Math.abs(c),P),y,q.zc+q.ht*Math.sign(s2)*Math.pow(Math.abs(s2),P))}}
+ for(let i=0;i<ts.length-1;i++)for(let j=0;j<NS;j++){const a0=i*NS+j,a1=i*NS+(j+1)%NS,b0=a0+NS,b1=a1+NS;idx.push(a0,a1,b0,a1,b1,b0)}
+ const c0=pos.length/3;{const q=sec(0);pos.push(0,RL/2,q.zc)}const c1=pos.length/3;{const q=sec(1);pos.push(0,-RL/2,q.zc)}
+ const last=(ts.length-1)*NS;for(let j=0;j<NS;j++){idx.push(c0,(j+1)%NS,j);idx.push(c1,last+j,last+(j+1)%NS)}
+ const bgeo=new THREE.BufferGeometry();bgeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bgeo.setIndex(idx);bgeo.computeVertexNormals();
+ const bodyMesh=new THREE.Mesh(planarUV(bgeo,'x','y',1/0.02),RM.body);bodyMesh.castShadow=bodyMesh.receiveShadow=true;lay.add(bodyMesh);
+ const zf=zFront(0,0), zb=zBack(0,0);
+ /* 곡면을 따라가는 인쇄면 */
+ const skin=(front,tex,col)=>{const g=new THREE.PlaneGeometry(RW,RL,40,200),p=g.attributes.position,uv=g.attributes.uv;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,front?zFront(x,y)+0.00005:zBack(x,y)-0.00005);if(!front)uv.setX(i,1-uv.getX(i))}
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false,color:col,side:THREE.DoubleSide}));lay.add(m);return m};
+ /* 아이콘 캔버스 */
+ const icon=(draw,col='#d9d9d9')=>{const t=canvasTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle=x.fillStyle=col;x.lineWidth=7;x.lineCap='round';x.lineJoin='round';draw(x,w,h)},false);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,color:0xbdbdbd})};
+ const txt=(s2,size=44,y=64)=>x=>{x.font=`500 ${size}px Inter Tight, sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s2,64,y)};
+ const ICON={
+  power:icon(x=>{x.beginPath();x.arc(64,68,30,-Math.PI*0.32,Math.PI*1.32);x.stroke();x.beginPath();x.moveTo(64,28);x.lineTo(64,64);x.stroke()},'#e2566c'),
+  settings:icon(x=>{x.lineWidth=5;x.beginPath();x.arc(64,34,11,0,7);x.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;x.beginPath();x.moveTo(64+Math.cos(a)*13,34+Math.sin(a)*13);x.lineTo(64+Math.cos(a)*18,34+Math.sin(a)*18);x.stroke()}
+   txt('123',34,72)(x);['#e8524f','#4caf50','#f2c94c','#3d7be0'].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.arc(37+i*18,100,6,0,7);x.fill()})}),
+  ai:icon(x=>{const st=(cx,cy,R)=>{x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?R*0.32:R;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fill()};st(58,70,30);st(88,40,14);st(92,88,9)}),
+  voice:icon(x=>{x.beginPath();x.roundRect(50,26,28,48,14);x.stroke();x.beginPath();x.arc(64,62,26,0.15,Math.PI-0.15);x.stroke();x.beginPath();x.moveTo(64,88);x.lineTo(64,104);x.stroke()}),
+  back:icon(x=>{x.beginPath();x.moveTo(44,50);x.lineTo(84,50);x.arc(84,72,22,-Math.PI/2,Math.PI/2);x.lineTo(50,94);x.stroke();x.beginPath();x.moveTo(56,36);x.lineTo(42,50);x.lineTo(56,64);x.stroke()}),
+  home:icon(x=>{x.beginPath();x.moveTo(36,60);x.lineTo(64,34);x.lineTo(92,60);x.lineTo(92,96);x.lineTo(36,96);x.closePath();x.stroke();x.beginPath();x.moveTo(56,96);x.lineTo(56,74);x.lineTo(72,74);x.lineTo(72,96);x.stroke()}),
+  play:icon(x=>{x.beginPath();x.moveTo(34,40);x.lineTo(62,64);x.lineTo(34,88);x.closePath();x.stroke();x.fillRect(72,40,8,48);x.fillRect(88,40,8,48)}),
+  app1:icon(txt('TV+',36)), app2:icon(txt('APP',34)), app3:icon(txt('▶',40)), app4:icon(txt('APP',34))
+ };
+ /* 돔 버튼 */
+ const dome=(rad,h)=>new THREE.LatheGeometry([new THREE.Vector2(rad,0),new THREE.Vector2(rad,h*0.35),new THREE.Vector2(rad*0.88,h*0.78),new THREE.Vector2(rad*0.55,h*0.97),new THREE.Vector2(0.00001,h)],40).rotateX(Math.PI/2);
+ const addBtn=(geo,mat,x,y,action,label,iconMat,iconSize)=>{const zs=zFront(x,y),g=new THREE.Group();g.position.set(x,y,zs-0.0001);lay.add(g);geo.computeBoundingBox();
+  const m=new THREE.Mesh(geo,mat);m.castShadow=true;g.add(m);
+  if(iconMat){const p=new THREE.Mesh(new THREE.PlaneGeometry(iconSize,iconSize),iconMat);p.position.z=geo.boundingBox.max.z+0.00004;g.add(p)}
+const bb=geo.boundingBox,hw=bb.max.x+0.00045,hh=bb.max.y+0.00045;
+  let gg;if(Math.abs(hw-hh)<1e-4)gg=new THREE.RingGeometry(hw-0.00055,hw,64);else{const o=new THREE.Shape();o.absarc(-hw+hh,0,hh,Math.PI/2,Math.PI*1.5);o.absarc(hw-hh,0,hh,-Math.PI/2,Math.PI/2);const i=new THREE.Path(),ih=hh-0.00055;i.absarc(-hw+hh,0,ih,Math.PI/2,Math.PI*1.5);i.absarc(hw-hh,0,ih,-Math.PI/2,Math.PI/2);o.holes.push(i);gg=new THREE.ShapeGeometry(o,32)}
+  const gap=new THREE.Mesh(gg,RM.gap);gap.position.set(x,y,zs+0.00006);lay.add(gap);
+  m.userData={action,label,group:g,rest:zs-0.0001};remoteButtons.push(m);return m};
+ const R=47*S;
+ addBtn(new THREE.ExtrudeGeometry(rrect(-47*S,-28*S,47*S,28*S,27*S),{depth:0.0003,bevelEnabled:true,bevelThickness:0.00015,bevelSize:0.0003,bevelSegments:3}),RM.btn,FX(165),FY(563),'power','전원',ICON.power,0.0058);
+ addBtn(dome(R,0.00055),RM.btn,FX(165),FY(678),'settings','설정 · 123 · 컬러',ICON.settings,R*1.55);
+ addBtn(dome(R,0.00055),RM.btn,FX(286),FY(643),'ai','AI',ICON.ai,R*1.3);
+ addBtn(dome(R,0.00055),RM.btn,FX(407),FY(675),'voice','음성',ICON.voice,R*1.3);
+ /* 방향 링(상하좌우는 누른 위치로 판별) + 확인 */
+ const ringGeo=new THREE.LatheGeometry([new THREE.Vector2(162*S,0),new THREE.Vector2(160*S,0.0003),new THREE.Vector2(150*S,0.00055),new THREE.Vector2(110*S,0.0006),new THREE.Vector2(92*S,0.00042),new THREE.Vector2(90*S,0)],80).rotateX(Math.PI/2);
+ addBtn(ringGeo,RM.ring,FX(286),FY(890),'dpad','방향');
+ addBtn(dome(82*S,0.0004),RM.ok,FX(286),FY(890),'ok','확인');
+ addBtn(dome(R,0.00055),RM.btn,FX(167),FY(1107),'back','뒤로',ICON.back,R*1.25);
+ addBtn(dome(R,0.00055),RM.btn,FX(287),FY(1140),'home','홈',ICON.home,R*1.25);
+ addBtn(dome(R,0.00055),RM.btn,FX(407),FY(1107),'playpause','재생/일시정지',ICON.play,R*1.25);
+ /* 볼륨·채널 로커 (위/아래는 누른 위치로 판별) */
+ const rocker=w=>new THREE.ExtrudeGeometry(rrect(-w/2,-15*S,w/2,15*S,14*S),{depth:0.0003,bevelEnabled:true,bevelThickness:0.00015,bevelSize:0.0003,bevelSegments:3});
+ addBtn(rocker(155*S),RM.ring,FX(207),FY(1237),'volume','볼륨');
+ addBtn(rocker(155*S),RM.ring,FX(368),FY(1237),'channel','채널');
+ /* 앱 바로가기 4개 (로고 대신 중립 라벨) */
+ addBtn(dome(45*S,0.00055),RM.btn,FX(288),FY(1335),'app1','앱 1',ICON.app1,R*1.3);
+ addBtn(dome(R,0.00055),RM.btn,FX(167),FY(1385),'app2','앱 2',ICON.app2,R*1.3);
+ addBtn(dome(R,0.00055),RM.btn,FX(408),FY(1385),'app3','앱 3',ICON.app3,R*1.3);
+ addBtn(dome(R,0.00055),RM.btn,FX(288),FY(1450),'app4','앱 4',ICON.app4,R*1.3);
+ /* 앞면 인쇄: MIC, ±, ˄˅, CC/AD, 음소거 */
+ const front=canvasTex(420,1600,(x)=>{x.clearRect(0,0,420,1600);x.fillStyle=x.strokeStyle='#b9b9b9';x.font='500 24px Inter Tight, sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineCap='round';
+  const o=(px,py)=>[px-80,py-480];
+  x.fillText('MIC',...o(285,530));x.fillStyle='#050505';x.beginPath();x.arc(...o(285,562),7,0,7);x.fill();x.fillStyle='#b9b9b9';
+  x.lineWidth=4;let [a,c]=o(158,1192);x.beginPath();x.moveTo(a-16,c);x.lineTo(a+16,c);x.moveTo(a,c-16);x.lineTo(a,c+16);x.stroke();
+  [a,c]=o(158,1275);x.beginPath();x.moveTo(a-16,c);x.lineTo(a+16,c);x.stroke();
+  [a,c]=o(418,1192);x.beginPath();x.moveTo(a-17,c+9);x.lineTo(a,c-8);x.lineTo(a+17,c+9);x.stroke();
+  [a,c]=o(418,1280);x.beginPath();x.moveTo(a-17,c-9);x.lineTo(a,c+8);x.lineTo(a+17,c-9);x.stroke();
+  x.font='500 22px Inter Tight, sans-serif';x.fillText('CC/AD',...o(168,1294));
+  [a,c]=o(217,1294);x.lineWidth=3;x.beginPath();x.moveTo(a-12,c-5);x.lineTo(a-5,c-5);x.lineTo(a+3,c-12);x.lineTo(a+3,c+12);x.lineTo(a-5,c+5);x.lineTo(a-12,c+5);x.closePath();x.stroke();x.beginPath();x.moveTo(a-14,c-14);x.lineTo(a+14,c+14);x.stroke()},false);
+ front.colorSpace=THREE.SRGBColorSpace;
+ skin(true,front,0xb0b0b0);
+ /* 뒷면: 솔라 패널, 태양 아이콘, 라벨(일반 형태), 아래쪽 그립 플루트 */
+ const BXr=px=>-((px-568)/417-0.5)*RW, BYr=py=>(0.5-(py-475)/1605)*RL;
+ const panelW=Math.abs(BXr(660)-BXr(890)),panelH=Math.abs(BYr(780)-BYr(1310));
+ const frameP=new THREE.Mesh(new RoundedBoxGeometry(panelW+0.0012,panelH+0.0012,0.0006,2,0.0003),RM.btn);frameP.position.set(BXr(775),BYr(1045),zBack(0,BYr(1045))+0.0001);lay.add(frameP);
+ const sol=canvasTex(256,600,(x,w,h)=>{x.fillStyle='#55473f';x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=2;for(let yy=0;yy<h;yy+=40){x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke()}
+  const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(120,90,140,.18)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(90,120,150,.15)');x.fillStyle=g;x.fillRect(0,0,w,h)},false);
+ sol.colorSpace=THREE.SRGBColorSpace;RM.solar.map=sol;
+ const sp=new THREE.Mesh(new THREE.PlaneGeometry(panelW,panelH),RM.solar);sp.position.set(BXr(775),BYr(1045),zBack(0,BYr(1045))-0.00025);sp.rotation.y=Math.PI;lay.add(sp);
+ const backPrint=canvasTex(417,1605,(x)=>{x.clearRect(0,0,417,1605);const o=(px,py)=>[px-568,py-475];
+  x.strokeStyle=x.fillStyle='#b5b5b5';x.lineWidth=4;const [a,c]=o(775,1352);x.beginPath();x.arc(a,c,12,0,7);x.stroke();for(let i=0;i<8;i++){const t=i*Math.PI/4;x.beginPath();x.moveTo(a+Math.cos(t)*18,c+Math.sin(t)*18);x.lineTo(a+Math.cos(t)*25,c+Math.sin(t)*25);x.stroke()}
+  const [lx,ly]=o(652,1567);x.fillStyle='#070707';x.fillRect(lx,ly,246,128);x.fillStyle='#e8e8e8';
+  for(let i=0;i<9;i++)for(let j=0;j<9;j++)if((i*7+j*3+i*j)%3===0)x.fillRect(lx+18+i*9,ly+22+j*9,8,8);
+  for(let r2=0;r2<5;r2++)x.fillRect(lx+118,ly+22+r2*18,90+((r2*37)%30),8);
+  x.fillStyle='#2b2b2d';x.fillRect(lx,ly+132,246,306);x.fillStyle='#8e8e8e';for(let r2=0;r2<5;r2++)x.fillRect(lx+10,ly+148+r2*12,120+((r2*53)%90),4);x.fillRect(lx+8,ly+262,150,6);x.fillRect(lx+8,ly+414,220,4)},false);
+ backPrint.colorSpace=THREE.SRGBColorSpace;
+ skin(false,backPrint,0xa0a0a0);
+ /* 그립 플루트: 옆면 사진처럼 아래쪽 옆·뒤 모서리를 따라 흐르다 아랫단으로 모이는 가는 리브 */
+ for(const sx of[-1,1])for(let k=0;k<4;k++){const th=sx>0?-(0.18+k*0.13):Math.PI+(0.18+k*0.13),pts=[];
+  for(let t=0.56+k*0.03;t<=0.992;t+=0.008){const q=sec(t),c=Math.cos(th),s2=Math.sin(th);
+   pts.push(new THREE.Vector3(q.hw*Math.sign(c)*Math.pow(Math.abs(c),P)*1.004,(0.5-t)*RL,q.zc+q.ht*Math.sign(s2)*Math.pow(Math.abs(s2),P)*1.004))}
+  const fl=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,0.00022,6,false),RM.flute);lay.add(fl)}
+ /* 윗단 IR 창 + 아랫단 USB-C (곡면 끝단 중심에 맞춤) */
+ {const q=sec(0.012);const ir=new THREE.Mesh(new RoundedBoxGeometry(RW*0.5,0.0024,q.ht*1.5,2,0.0008),RM.ir);ir.position.set(0,(0.5-0.012)*RL,q.zc);lay.add(ir)}
+ {const q=sec(0.992);const usb=new THREE.Mesh(new RoundedBoxGeometry(0.009,0.0024,Math.min(0.0032,q.ht*1.6),2,0.0011),RM.port);usb.position.set(0,-(0.5-0.008)*RL,q.zc);lay.add(usb)}
+ remote.userData.lay=lay;
+}
+/* 바닥에 놓기: 앞면 위, 윗단은 TV 쪽 */
+function placeRemote(s){remote.position.set(s.w/2+0.2,RT/2+0.0001,0.34)}
+
+/* 버튼 누르기 (레이캐스트) — 지금은 눌림 애니메이션 + 이름 표시, 추후 TV 동작 연결 */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),toastEl=document.getElementById('toast');
+let pressAnim=[],toastT=0;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+ ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(remoteButtons,false)[0];if(!hit)return;
+ const m=hit.object,u=m.userData;let label=u.label;
+ const lp=m.worldToLocal(hit.point.clone());
+ if(u.action==='dpad'){label=Math.abs(lp.x)>Math.abs(lp.y)?(lp.x>0?'오른쪽':'왼쪽'):(lp.y>0?'위':'아래')}
+ if(u.action==='volume')label=lp.y>0?'볼륨 +':'볼륨 −';
+ if(u.action==='channel')label=lp.y>0?'채널 ˄':'채널 ˅';
+ pressAnim.push({g:u.group,t:0,rest:u.rest});
+ toastEl.textContent='리모컨 · '+label;toastEl.style.opacity=1;toastT=1.4;
+ remote.dispatchEvent({type:'press',action:u.action,label});
+});
+function tickRemote(dt){
+ pressAnim=pressAnim.filter(p=>{p.t+=dt;const k=p.t<0.08?p.t/0.08:Math.max(0,1-(p.t-0.08)/0.12);p.g.position.z=p.rest-0.0007*k;return p.t<0.2});
+ if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.style.opacity=0}
+ const f=remoteFlip.rotation.z,df=remoteFlipTarget-f;
+ if(Math.abs(df)>0.0005){remoteFlip.rotation.z+=df*Math.min(1,dt*6);remoteFlip.position.y=Math.abs(Math.sin(remoteFlip.rotation.z))*RW*0.5+(Math.abs(remoteFlip.rotation.z)>Math.PI/2?0.0013:0);renderer.shadowMap.needsUpdate=true}
+}
+
+/* ── CMF 표 렌더 ── */
+const row=([k,tag,a,b,c])=>`<tr data-k="${k}" tabindex="0"><td>${tag?`<span class="tag">${tag}</span>`:''}${a}</td><td>${b}</td><td>${c}</td></tr>`;
+document.getElementById('cmfStand').innerHTML=CMF_STAND.map(row).join('');
+document.getElementById('cmfBody').innerHTML=CMF_BODY.map(row).join('');
+document.getElementById('cmfRemote').innerHTML=CMF_REMOTE.map(row).join('');
+
+/* ── 카메라 이동 & 강조 ── */
+let tween=null,pulse=null;
+function go(k){
+ const f=focus[k]||focus.hero;
+ const t=new THREE.Vector3(...f[0]);
+ const wide=['front','side','back','hero'].includes(k),fk=Math.max(1,Math.pow(0.95/camera.aspect,wide?0.6:0.45));
+ tween={fp:camera.position.clone(),tp:t.clone().add(new THREE.Vector3(...f[1]).multiplyScalar(fk)),ft:controls.target.clone(),tt:t,k:0};
+ controls.autoRotate=false;spinBtn.setAttribute('aria-pressed','false');
+}
+function highlight(k){
+ if(pulse)pulse.mats.forEach(m=>m.emissive&&m.emissive.set(0x000000));
+ const mats=[...new Set((parts[k]||[]).map(o=>o.material).filter(m=>m&&m.emissive))];
+ pulse={mats,t:0};
+ document.querySelectorAll('.cmf tr').forEach(r=>r.classList.toggle('on',r.dataset.k===k));
+}
+document.querySelectorAll('.cmf tr').forEach(r=>{const h=()=>{const k=r.dataset.k;if(k.startsWith('remote'))remoteFlipTarget=k==='remoteSolar'?Math.PI:0;go(k==='back'?'back2':k);highlight(k)};r.onclick=h;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h()}}});
+
+/* ── UI ── */
+const spinBtn=document.getElementById('spin');
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{build(+b.dataset.size);setScreen(mode);go('hero')});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
+document.querySelectorAll('[data-scr]').forEach(b=>b.onclick=()=>setScreen(b.dataset.scr));
+document.getElementById('flip').onclick=e=>{remoteFlipTarget=remoteFlipTarget?0:Math.PI;e.currentTarget.setAttribute('aria-pressed',!!remoteFlipTarget);go('remote')};
+document.getElementById('cbl').onclick=e=>{showCables=!showCables;if(cablesRef)cablesRef.visible=showCables;e.currentTarget.setAttribute('aria-pressed',showCables);renderer.shadowMap.needsUpdate=true};
+spinBtn.onclick=()=>{controls.autoRotate=!controls.autoRotate;spinBtn.setAttribute('aria-pressed',controls.autoRotate)};
+document.getElementById('speed').oninput=e=>controls.autoRotateSpeed=+e.target.value;
+document.getElementById('file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);
+ if(f.type.startsWith('video')){const v=document.createElement('video');v.src=url;v.loop=true;v.muted=true;v.playsInline=true;v.play().catch(()=>{});tex.user=fit(new THREE.VideoTexture(v));setScreen('user')}
+ else tex.user=fit(loader.load(url,()=>setScreen('user')));
+};
+renderer.domElement.addEventListener('pointerdown',()=>{tween=null;document.getElementById('hint').style.opacity=0});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){controls.autoRotate=false;spinBtn.setAttribute('aria-pressed','false')}
+if(innerWidth>700)document.getElementById('spec').open=true;
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?46:32;if(w<700)camera.setViewOffset(w,h,0,h*0.13,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+
+build(65);setScreen('photo');
+{const f=focus.hero,fk=Math.max(1,Math.pow(0.95/camera.aspect,0.6));camera.position.set(...f[0]).add(new THREE.Vector3(...f[1]).multiplyScalar(fk))}
+document.getElementById('load').remove();
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+ const dt=clock.getDelta();
+ if(tween){tween.k=Math.min(1,tween.k+dt*1.6);const e=1-Math.pow(1-tween.k,3);camera.position.lerpVectors(tween.fp,tween.tp,e);controls.target.lerpVectors(tween.ft,tween.tt,e);if(tween.k>=1)tween=null}
+ if(pulse){pulse.t+=dt;const a=pulse.t<2.4?(0.5-0.5*Math.cos(pulse.t*Math.PI*2))*0.35:0;pulse.mats.forEach(m=>m.emissive.setRGB(0.23*a,0.51*a,0.96*a));if(pulse.t>=2.4)pulse=null}
+ tickRemote(dt);
+ controls.update();renderer.render(scene,camera);
+});
+</script>
+</body>
+</html>
