@@ -7,66 +7,111 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Inter+Tight:wght@300;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 쇼룸 제품 상세 — 조용하고 정밀하게
-   IDEA: 삼성 공식 제품 사진 스튜디오(회색 콘크리트 무대 위 한 대의 TV)
-   PICTURE: 화면 전체가 WebGL 무대, 360° 회전 + 부위별 CMF 클로즈업
-   COLOUR and TYPE: 스튜디오 그레이, Space Graphite, 화면 색이 유일한 강조 / Inter Tight + Noto Sans KR
-   LAYOUT: 풀스크린 캔버스, 좌상단 타이틀, 우상단 CMF 카드, 하단 컨트롤 시트 */
-:root{color-scheme:light dark;--bg:light-dark(#d7d8da,#1b1c1e);--ink:light-dark(#141518,#eceef0);--sub:light-dark(#5b5f66,#9aa0a8);--glass:light-dark(rgba(255,255,255,.78),rgba(30,31,34,.78));--line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.1));--on:light-dark(#141518,#eceef0);--onink:light-dark(#fff,#141518);--hl:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06))}
+/* VOICE: 쇼룸 제품 시뮬레이터 — 조용하고 정밀하게
+   IDEA: 세탁기 3D 시뮬레이터와 같은 하단 도크형 조작 화면
+   PICTURE: 화면 전체가 WebGL 무대, 리모컨은 시청 위치(약 1m)에서 손에 든 자세로 떠 있음
+   COLOUR and TYPE: 스튜디오 그레이, 파란 강조 #3D8BFF / Noto Sans KR
+   LAYOUT: 상단 비움, 시점 칩 줄 + 하단 도크, 설정·상태는 아래에서 올라오는 시트 */
+:root{color-scheme:light dark;--bg:light-dark(#d7d8da,#1b1c1e);--ink:light-dark(#15181c,#eceef0);--ink2:light-dark(#5b626a,#9aa0a8);--panel:light-dark(#f4f5f6,#202327);--panel2:light-dark(#ffffff,#2a2e33);--line:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12));--blu:#3D8BFF;--hl:light-dark(rgba(61,139,255,.1),rgba(61,139,255,.18));--dockH:76px;--chipH:60px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #stage canvas:active{cursor:grabbing}
-.hd{position:fixed;left:max(20px,3vw);top:max(16px,2.4vh);pointer-events:none}
-.hd small{display:block;color:var(--sub);font-size:13px}
-.hd h1{margin:2px 0 0;font:300 clamp(28px,4.4vw,48px)/1.05 "Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.01em}
-.hd h1 b{font-weight:500}
-.spec{position:fixed;right:max(14px,2vw);top:max(14px,2.4vh);width:300px;max-height:calc(100vh - 170px);overflow:auto;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px}
-.spec summary{cursor:pointer;font-weight:700;list-style:none;min-height:28px;display:flex;align-items:center;justify-content:space-between}
-.spec summary::after{content:"＋";color:var(--sub);font-weight:400}.spec[open] summary::after{content:"－"}
-.spec h3{margin:10px 0 4px;font-size:12px;color:var(--sub);font-weight:500}
-.spec dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
-.spec dt{color:var(--sub)}.spec dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.cmf{width:100%;border-collapse:collapse;font-size:12.5px}
-.cmf td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
-.cmf td:first-child{font-weight:500;white-space:nowrap}
-.cmf td:last-child{color:var(--sub)}
-.cmf tr{cursor:pointer}.cmf tr:hover,.cmf tr.on{background:var(--hl)}
-.cmf .tag{display:inline-block;min-width:16px;padding:0 4px;border-radius:4px;background:var(--on);color:var(--onink);font-size:11px;text-align:center;margin-right:4px}
-.spec p{margin:8px 0 0;color:var(--sub);font-size:11.5px;line-height:1.45}
-.sheet{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(900px,calc(100% - 20px));background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px;padding:9px 12px;display:flex;flex-wrap:wrap;gap:7px 14px;align-items:center;justify-content:center}
-.grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.grp>span{color:var(--sub);font-size:12px;margin-right:2px}
-button,.up{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 13px "Noto Sans KR",sans-serif;min-height:38px;padding:0 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;position:relative}
-button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
-button:focus-visible,.up:focus-within{outline:2px solid #3b82f6;outline-offset:2px}
+button,.up{appearance:none;font:500 16px "Noto Sans KR",sans-serif;color:var(--ink);cursor:pointer;position:relative}
+button:focus-visible,.up:focus-within{outline:2px solid var(--blu);outline-offset:2px}
+/* 시점 칩 줄 */
+#views{position:fixed;left:0;right:0;bottom:var(--dockH);z-index:12;display:flex;gap:8px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
+#views::-webkit-scrollbar{display:none}
+#views button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px)}
+#views button.on{background:var(--blu);border-color:var(--blu);color:#fff}
+/* 하단 도크 */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:13;display:flex;align-items:stretch;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+#dock .brand{flex:0 0 auto;align-self:center;font-size:16px;font-weight:600;line-height:1.25;padding:0 6px}
+#dock .brand small{display:block;font-weight:400;color:var(--ink2);font-size:13px}
+#dock .tools{flex:1;display:flex;gap:6px;justify-content:safe center;overflow-x:auto;scrollbar-width:none}
+#dock .tools::-webkit-scrollbar{display:none}
+#dock .tools button{flex:1 0 auto;max-width:170px;min-height:52px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);white-space:nowrap}
+#dock .tools button.on,#dock .tools button[aria-pressed=true]{background:var(--blu);border-color:var(--blu);color:#fff}
+#dock .pw{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2bd46b;margin-right:6px;vertical-align:middle}
+#dock .pw.off{background:#e2566c}
+@media(max-width:640px){#dock .brand{display:none}#dock .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#dock .tools button{max-width:none;min-height:46px;padding:0 4px}}
+/* 아래에서 올라오는 시트 */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto;max-height:74vh;overflow:auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 97%,transparent);backdrop-filter:blur(14px);border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28)}
+.sheet[hidden]{display:none}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-12px;background:inherit;padding:4px 0 6px;z-index:1}
+.sheet h2{margin:0;font-size:18px}
+.sheet h3{margin:6px 0 2px;font-size:14px;color:var(--ink2);font-weight:500}
+.sheet .sh button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grp>span{min-width:76px;color:var(--ink2);font-size:14px}
+.grp button,.up{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:inline-flex;align-items:center}
+.grp button[aria-pressed=true]{background:var(--blu);border-color:var(--blu);color:#fff}
 .up input{position:absolute;width:1px;height:1px;opacity:0}
-input[type=range]{width:86px;accent-color:var(--ink)}
-.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 120px);font-size:12px;color:var(--sub);pointer-events:none;transition:opacity .6s}
-
-.toast{position:fixed;left:50%;top:max(18px,2.4vh);transform:translateX(-50%);background:var(--on);color:var(--onink);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:14px}
-@media(max-width:700px){
- .hd h1{font-size:26px}
- .spec{left:10px;right:10px;width:auto;top:92px;max-height:46vh;padding:4px 12px}
- .grp>span{display:none}
- .sheet{gap:5px 8px;padding:7px}
- button,.up{min-height:36px;padding:0 10px;font-size:12.5px}
- .hint{display:none}
-}
-@media(prefers-reduced-motion:reduce){.hint{transition:none}}
+input[type=range]{width:160px;accent-color:var(--blu)}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.status div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.status b{display:block;font-size:18px}
+.status small{color:var(--ink2);font-size:13px}
+.spec dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+.spec dt{color:var(--ink2)}.spec dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmf{width:100%;border-collapse:collapse;font-size:14px}
+.cmf td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.cmf td:first-child{font-weight:500;white-space:nowrap}
+.cmf td:last-child{color:var(--ink2)}
+.cmf tr{cursor:pointer}.cmf tr:hover,.cmf tr.on{background:var(--hl)}
+.cmf .tag{display:inline-block;min-width:18px;padding:0 4px;border-radius:4px;background:var(--ink);color:var(--panel);font-size:12px;text-align:center;margin-right:4px}
+.note{margin:0;color:var(--ink2);font-size:13px;line-height:1.45}
+.toast{position:fixed;left:50%;bottom:calc(var(--dockH) + var(--chipH) + 12px);transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 18px;border-radius:12px;font-size:16px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:90vw;text-align:center;white-space:nowrap}
+.hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));font-size:13px;color:var(--ink2);pointer-events:none;transition:opacity .6s;white-space:nowrap}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:16px}
+@media(prefers-reduced-motion:reduce){.hint,.toast{transition:none}}
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <div id="load">3D 모델 불러오는 중…</div>
-<header class="hd"><small>Samsung · 2026</small><h1><b>Micro RGB</b> RH95</h1></header>
+<div class="toast" id="toast" aria-live="polite"></div>
+<div class="hint" id="hint">드래그로 돌려 보기 · 리모컨 버튼을 눌러 TV를 조작</div>
 
-<details class="spec" id="spec">
- <summary id="specT">65형 · 치수와 CMF</summary>
+<div id="views" role="toolbar" aria-label="시점">
+ <button data-view="hero">3/4</button><button data-view="front">정면</button><button data-view="side">측면</button><button data-view="back">후면</button>
+ <button data-view="stand">스탠드</button><button data-view="standSide">스탠드 옆</button><button data-view="standBack">스탠드 뒤</button>
+ <button data-view="ports">단자</button><button data-view="cables">케이블 경로</button><button data-view="remote">리모컨</button><button data-view="remoteSide">리모컨 옆</button>
+</div>
+
+<nav id="dock" aria-label="TV 조작">
+ <div class="brand">Micro RGB<small>RH95 · 2026</small></div>
+ <div class="tools">
+  <button data-view="viewer">시청 시점</button>
+  <button data-view="hero">전체 보기</button>
+  <button data-view="remote">리모컨</button>
+  <button id="spin" aria-pressed="true">자동 회전</button>
+  <button data-sheet="set">설정</button>
+  <button data-sheet="info"><span class="pw" id="pwDot"></span>상태</button>
+ </div>
+</nav>
+
+<section class="sheet" id="set" hidden aria-label="설정">
+ <div class="sh"><h2>설정</h2><button data-sheet="set">닫기</button></div>
+ <div class="grp"><span>크기</span><button data-size="65" aria-pressed="true">65″</button><button data-size="75" aria-pressed="false">75″</button><button data-size="85" aria-pressed="false">85″</button></div>
+ <div class="grp"><span>화면 콘텐츠</span><button data-scr="photo" aria-pressed="true">사진</button><button data-scr="rgb" aria-pressed="false">RGB</button><label class="up">내 이미지<input type="file" id="file" accept="image/*,video/*"></label></div>
+ <div class="grp"><span>후면</span><button id="cbl" aria-pressed="true">케이블 표시</button></div>
+ <div class="grp"><span>리모컨</span><button id="flip" aria-pressed="false">뒷면 보기</button></div>
+ <div class="grp"><span>회전 속도</span><input type="range" id="speed" min="0.2" max="6" step="0.1" value="1.4" aria-label="회전 속도"></div>
+</section>
+
+<section class="sheet spec" id="info" hidden aria-label="상태와 정보">
+ <div class="sh"><h2>상태</h2><button data-sheet="info">닫기</button></div>
+ <div class="status">
+  <div><small>TV 전원</small><b id="stPower">켜짐</b></div>
+  <div><small>화면 콘텐츠</small><b id="stScr">사진</b></div>
+  <div><small>마지막 리모컨 입력</small><b id="stKey">—</b></div>
+  <div><small>모델</small><b id="specT">65형 (163 cm)</b></div>
+ </div>
+ <h3>치수</h3>
  <dl id="specL"></dl>
  <h3>01 스탠드 · Infinity Air Stand</h3>
  <table class="cmf"><tbody id="cmfStand"></tbody></table>
@@ -74,44 +119,8 @@ input[type=range]{width:86px;accent-color:var(--ink)}
  <table class="cmf"><tbody id="cmfBody"></tbody></table>
  <h3>03 리모컨 · 사진 기준</h3>
  <table class="cmf"><tbody id="cmfRemote"></tbody></table>
- <p>행을 누르면 해당 부위로 이동하며 강조됩니다. 미러 소재는 리뷰마다 유리/광택 플라스틱으로 상이, 스테인리스 등급·공법은 미공개.</p>
-</details>
-
-<div class="toast" id="toast" aria-live="polite"></div>
-<div class="hint" id="hint">드래그로 360° 회전 · 핀치/휠로 확대</div>
-
-<nav class="sheet" aria-label="보기 설정">
- <div class="grp"><span>크기</span>
-  <button data-size="65" aria-pressed="true">65″</button>
-  <button data-size="75" aria-pressed="false">75″</button>
-  <button data-size="85" aria-pressed="false">85″</button>
- </div>
- <div class="grp"><span>시점</span>
-  <button data-view="front">정면</button>
-  <button data-view="side">측면</button>
-  <button data-view="back">후면</button>
-  <button data-view="hero">3/4</button>
-  <button data-view="stand">스탠드</button>
-  <button data-view="standSide">스탠드 옆</button>
-  <button data-view="standBack">스탠드 뒤</button>
-  <button data-view="ports">단자</button>
-  <button data-view="cables">케이블 경로</button>
-  <button data-view="remote">리모컨</button>
-  <button data-view="remoteSide">리모컨 옆</button>
-  <button id="flip" aria-pressed="false">리모컨 뒷면</button>
- </div>
- <div class="grp"><span>화면</span>
-  <button data-scr="photo" aria-pressed="true">사진</button>
-  <button data-scr="rgb" aria-pressed="false">RGB</button>
-  <button data-scr="off" aria-pressed="false">꺼짐</button>
-  <button id="cbl" aria-pressed="true">케이블</button>
-  <label class="up">내 이미지<input type="file" id="file" accept="image/*,video/*"></label>
- </div>
- <div class="grp"><span>회전</span>
-  <button id="spin" aria-pressed="true">자동</button>
-  <input type="range" id="speed" min="0.2" max="6" step="0.1" value="1.4" aria-label="회전 속도">
- </div>
-</nav>
+ <p class="note">행을 누르면 해당 부위로 이동하며 강조됩니다. 미러 소재는 리뷰마다 유리/광택 플라스틱으로 상이, 스테인리스 등급·공법은 미공개.</p>
+</section>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -240,11 +249,18 @@ tex.photo=fit(loader.load('screen.jpg',()=>{if(mode==='photo')setScreen('photo')
 tex.rgb=fit(canvasTex(1024,576,(x,w,h)=>{
  const g=x.createLinearGradient(0,0,w,0);['#ff1a3c','#ff8a00','#ffe600','#18e05a','#00c8ff','#2a3bff','#b31aff','#ff1a3c'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));
  x.fillStyle=g;x.fillRect(0,0,w,h);const v=x.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(255,255,255,.55)');v.addColorStop(.45,'rgba(255,255,255,0)');v.addColorStop(.55,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.92)');x.fillStyle=v;x.fillRect(0,0,w,h)},false));
+/* 전원: 켜짐/꺼짐은 밝기 페이드로 표현 (꺼지면 패널이 검게) */
+let tvOn=true,tvFade=1;
+const SCR_NAME={photo:'사진',rgb:'RGB',user:'내 이미지'};
 function setScreen(m){
- mode=m;
- if(m==='off'||!tex[m]){screenMat.map=null;screenMat.color.set(0x07080a)}else{screenMat.map=tex[m];screenMat.color.set(0xffffff)}
- screenMat.needsUpdate=true;
+ mode=m;screenMat.map=tex[m]||null;screenMat.needsUpdate=true;
  document.querySelectorAll('[data-scr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scr===m));
+ const st=document.getElementById('stScr');if(st)st.textContent=SCR_NAME[m]||m;
+}
+function setPower(on){
+ tvOn=on;
+ document.getElementById('stPower').textContent=on?'켜짐':'꺼짐';
+ document.getElementById('pwDot').classList.toggle('off',!on);
 }
 
 /* ── 가상 거실 인테리어: 반사(환경맵) 전용, 배경으로는 표시하지 않음 ── */
@@ -464,7 +480,7 @@ function build(sz){
  reg('cover',add(new RoundedBoxGeometry(cvW,cvH,cvD,2,0.002),M.cover,0,plateTop+cvH/2-0.001,Afront-Ath-cvD/2-0.0005));
 
  scene.add(tv);
- placeRemote(s);
+ placeRemote();
  renderer.shadowMap.needsUpdate=true;
 
  const cx=s.lift+s.h/2, R=2.6*(s.h/0.826)+0.5;
@@ -475,7 +491,8 @@ function build(sz){
   stand:[[0,s.lift*0.5,0.02],[-0.32,0.17,0.5]], standBack:[[0,s.lift+0.05,-0.03],[0.42,0.22,-0.8]],
   standSide:[[0,s.lift*0.9,0],[s.w/2+0.55,0.02,0.0]],
   cables:[cableFocus,[0.42,0.1,-0.6]],
-  remote:[[remote.position.x,0.004,remote.position.z+0.028],[0.0,0.44,0.05]], remoteSide:[[remote.position.x,0.005,remote.position.z],[-0.3,0.035,0.0]], channel:[cableFocus,[0.42,0.1,-0.6]],
+  remote:[[HOLD.x,HOLD.y,HOLD.z],new THREE.Vector3(0,0.36,0.02).applyEuler(new THREE.Euler(HOLD.pitch,HOLD.yaw,0,'YXZ')).toArray()], remoteSide:[[HOLD.x,HOLD.y,HOLD.z],new THREE.Vector3(-0.32,0.02,0).applyEuler(new THREE.Euler(HOLD.pitch,HOLD.yaw,0,'YXZ')).toArray()],
+  viewer:[[0,cx,0],[0,1.15-cx,1.08]], channel:[cableFocus,[0.42,0.1,-0.6]],
   ports:[[portW.x-0.02,portW.y,portW.z],[0.3,0.04,-0.34]],
   base:[[0,0.01,0.03],[-0.28,0.24,0.42]], legs:[[0,s.lift+0.04,-0.03],[0.38,0.1,-0.42]], mirror:[[0,s.lift*0.5,0],[-0.12,0.08,0.42]],
   cover:[[0,s.lift*0.6,-0.03],[0.12,0.1,-0.45]], pads:[[s.sw/2-0.04,0.0,zf-0.05],[-0.1,0.02,0.32]],
@@ -483,7 +500,7 @@ function build(sz){
   screen:[[0,cx,0],[0,0,R*0.75]], back2:[[-s.w*0.1,cx+0.05,0],[0.35,0.2,-R*0.65]]
  };
  focus.remoteBody=focus.remoteKeys=focus.remoteSolar=focus.remote;focus.remoteFlute=focus.remoteSide;
- document.getElementById('specT').textContent=`${sz}형 (${s.cm} cm) · 치수와 CMF`;
+ document.getElementById('specT').textContent=`${sz}형 (${s.cm} cm)`;
  const rows=[['가로',mm(s.w)+' mm'],['세로',mm(s.h)+' mm'],['두께',mm(s.d)+' mm'],['스탠드 포함 높이',mm(s.h+s.lift)+' mm'],['스탠드 (가로×깊이)',`${mm(s.sw)}×${mm(s.sd)}`],['무게 (kg)',s.kg]];
  document.getElementById('specL').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size==sz));
@@ -624,7 +641,11 @@ const bb=geo.boundingBox,hw=bb.max.x+0.00045,hh=bb.max.y+0.00045;
  remote.userData.lay=lay;
 }
 /* 바닥에 놓기: 앞면 위, 윗단은 TV 쪽 */
-function placeRemote(s){remote.position.set(s.w/2+0.2,RT/2+0.0001,0.34)}
+/* 시청 위치: TV 앞 약 1m에 앉은 사람이 손에 든 자세 (손은 표현하지 않음)
+   손 높이 약 0.68m · 화면에서 약 0.78m · 오른손 쪽 약간 오른편, 윗단이 TV를 향하고 약 25° 들림 */
+const HOLD={x:0.12,y:0.68,z:0.78,pitch:0.44,yaw:0.12};
+remote.rotation.order='YXZ';
+function placeRemote(){remote.position.set(HOLD.x,HOLD.y,HOLD.z);remote.rotation.set(HOLD.pitch,HOLD.yaw,0)}
 
 /* 버튼 누르기 (레이캐스트) — 지금은 눌림 애니메이션 + 이름 표시, 추후 TV 동작 연결 */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),toastEl=document.getElementById('toast');
@@ -645,7 +666,7 @@ function tickRemote(dt){
  pressAnim=pressAnim.filter(p=>{p.t+=dt;const k=p.t<0.08?p.t/0.08:Math.max(0,1-(p.t-0.08)/0.12);p.g.position.z=p.rest-0.0007*k;return p.t<0.2});
  if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.style.opacity=0}
  const f=remoteFlip.rotation.z,df=remoteFlipTarget-f;
- if(Math.abs(df)>0.0005){remoteFlip.rotation.z+=df*Math.min(1,dt*6);remoteFlip.position.y=Math.abs(Math.sin(remoteFlip.rotation.z))*RW*0.5+(Math.abs(remoteFlip.rotation.z)>Math.PI/2?0.0013:0);renderer.shadowMap.needsUpdate=true}
+ if(Math.abs(df)>0.0005){remoteFlip.rotation.z+=df*Math.min(1,dt*6);renderer.shadowMap.needsUpdate=true}
 }
 
 /* ── CMF 표 렌더 ── */
@@ -659,7 +680,8 @@ let tween=null,pulse=null;
 function go(k){
  const f=focus[k]||focus.hero;
  const t=new THREE.Vector3(...f[0]);
- const wide=['front','side','back','hero'].includes(k),fk=Math.max(1,Math.pow(0.95/camera.aspect,wide?0.6:0.45));
+ const wide=['front','side','back','hero'].includes(k),fk=(k==='viewer'||k==='remote')?1:Math.max(1,Math.pow(0.95/camera.aspect,wide?0.6:0.45));
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===k));
  tween={fp:camera.position.clone(),tp:t.clone().add(new THREE.Vector3(...f[1]).multiplyScalar(fk)),ft:controls.target.clone(),tt:t,k:0};
  controls.autoRotate=false;spinBtn.setAttribute('aria-pressed','false');
 }
@@ -669,7 +691,7 @@ function highlight(k){
  pulse={mats,t:0};
  document.querySelectorAll('.cmf tr').forEach(r=>r.classList.toggle('on',r.dataset.k===k));
 }
-document.querySelectorAll('.cmf tr').forEach(r=>{const h=()=>{const k=r.dataset.k;if(k.startsWith('remote'))remoteFlipTarget=k==='remoteSolar'?Math.PI:0;go(k==='back'?'back2':k);highlight(k)};r.onclick=h;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h()}}});
+document.querySelectorAll('.cmf tr').forEach(r=>{const h=()=>{const k=r.dataset.k;openSheet(null);if(k.startsWith('remote'))remoteFlipTarget=k==='remoteSolar'?Math.PI:0;go(k==='back'?'back2':k);highlight(k)};r.onclick=h;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h()}}});
 
 /* ── UI ── */
 const spinBtn=document.getElementById('spin');
@@ -687,12 +709,25 @@ document.getElementById('file').onchange=e=>{
 };
 renderer.domElement.addEventListener('pointerdown',()=>{tween=null;document.getElementById('hint').style.opacity=0});
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){controls.autoRotate=false;spinBtn.setAttribute('aria-pressed','false')}
-if(innerWidth>700)document.getElementById('spec').open=true;
+/* 시트: 한 번에 하나만, 같은 버튼을 다시 누르면 닫힘 */
+function openSheet(id){
+ document.querySelectorAll('.sheet').forEach(sh=>sh.hidden=sh.id!==id||!sh.hidden);
+ document.querySelectorAll('#dock [data-sheet]').forEach(b=>b.classList.toggle('on',!!id&&!document.getElementById(b.dataset.sheet).hidden));
+}
+document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(b.dataset.sheet));
+/* 리모컨 → TV */
+remote.addEventListener('press',e=>{
+ document.getElementById('stKey').textContent=e.label;
+ if(e.action==='power'){setPower(!tvOn);toastEl.textContent=tvOn?'전원 · TV 켜짐':'전원 · TV 꺼짐'}
+});
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?46:32;if(w<700)camera.setViewOffset(w,h,0,h*0.13,w,h);else camera.clearViewOffset();camera.updateProjectionMatrix()}
-new ResizeObserver(resize).observe(stage);resize();
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;
+ const dH=document.getElementById('dock').offsetHeight,cH=document.getElementById('views').offsetHeight;
+ document.documentElement.style.setProperty('--dockH',dH+'px');document.documentElement.style.setProperty('--chipH',cH+'px');
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?46:32;camera.setViewOffset(w,h,0,(dH+cH)/2,w,h);camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);new ResizeObserver(resize).observe(document.getElementById('dock'));resize();
 
-build(65);setScreen('photo');
+build(65);setScreen('photo');setPower(true);
 {const f=focus.hero,fk=Math.max(1,Math.pow(0.95/camera.aspect,0.6));camera.position.set(...f[0]).add(new THREE.Vector3(...f[1]).multiplyScalar(fk))}
 document.getElementById('load').remove();
 const clock=new THREE.Clock();
@@ -701,6 +736,7 @@ renderer.setAnimationLoop(()=>{
  if(tween){tween.k=Math.min(1,tween.k+dt*1.6);const e=1-Math.pow(1-tween.k,3);camera.position.lerpVectors(tween.fp,tween.tp,e);controls.target.lerpVectors(tween.ft,tween.tt,e);if(tween.k>=1)tween=null}
  if(pulse){pulse.t+=dt;const a=pulse.t<2.4?(0.5-0.5*Math.cos(pulse.t*Math.PI*2))*0.35:0;pulse.mats.forEach(m=>m.emissive.setRGB(0.23*a,0.51*a,0.96*a));if(pulse.t>=2.4)pulse=null}
  tickRemote(dt);
+ {const tf=tvOn?1:0;if(tvFade!==tf){tvFade+=(tf-tvFade)*Math.min(1,dt*(tvOn?3.5:7));if(Math.abs(tf-tvFade)<0.003)tvFade=tf;screenMat.color.setScalar(tvFade*tvFade)}}
  controls.update();renderer.render(scene,camera);
 });
 </script>
