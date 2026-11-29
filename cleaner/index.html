@@ -11,7 +11,7 @@
 /* 핸디 청소기 시뮬레이터 — 세탁건조기 3D 시뮬레이터와 같은 조작 방식
    화면 전체가 3D, 모든 UI는 하단 도크와 바텀 시트에 숨김
    도크: 조작 시점1 · 조작 시점2 · 전체 보기 | 전원 · 작동 · CMF */
-:root{--pg:#E3E5E1;--ink:#20252A;--ink2:#58616A;--panel:#F2F3F0;--panel2:#E9EBE7;--line:#C6CBC4;--blu:#2E6BD8}
+:root{--sat:env(safe-area-inset-top,0px);--pg:#E3E5E1;--ink:#20252A;--ink2:#58616A;--panel:#F2F3F0;--panel2:#E9EBE7;--line:#C6CBC4;--blu:#2E6BD8}
 @media (prefers-color-scheme:dark){:root{--pg:#191D20;--ink:#E4E8EB;--ink2:#9AA3AB;--panel:#22272B;--panel2:#2A3035;--line:#394047;--blu:#78A6FF}}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#d7d7d5}
@@ -22,9 +22,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-of
 #stage{position:fixed;inset:0;touch-action:none}
 #stage canvas{display:block;width:100%;height:100%}
 
-#title{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:10;display:flex;flex-direction:column;padding:6px 12px;border-radius:14px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);pointer-events:none;line-height:1.3}
-#title b{font-size:16px;font-weight:600}
-#title span{font-size:16px;color:var(--ink2);font-variant-numeric:tabular-nums}
 
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 @media (max-width:620px){#dock{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -89,7 +86,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blu);outline-of
 </head>
 <body>
 <div id="stage" aria-label="핸디 청소기 3D. 한 손가락으로 돌리고 두 손가락으로 확대합니다. 전원 버튼을 탭하면 작동합니다."></div>
-<div id="title"><b>핸디 청소기</b><span id="status">꺼짐 · 먼지통 0%</span></div>
 
 <nav id="dock" aria-label="시점과 도구">
   <button data-view="op1">조작 시점1</button>
@@ -905,6 +901,17 @@ function fixPowerButton(root) {
     const geo = new THREE.LatheGeometry(pts, 72);
     btn.geometry.dispose(); btn.geometry = geo;
   }
+  if (icon?.isMesh) {
+    // 원본 아이콘이 약 3° 기울어 있어 한쪽이 버튼 속으로 묻힘 → 평면에 맞춰 수평으로 펴기
+    const P = icon.geometry.attributes.position, n = P.count, pos = new Float32Array(n * 3);
+    let sxx = 0, sxz = 0, szz = 0, sxy = 0, szy = 0, mx = 0, my = 0, mz = 0;
+    for (let i = 0; i < n; i++) { mx += P.getX(i); my += P.getY(i); mz += P.getZ(i); } mx /= n; my /= n; mz /= n;
+    for (let i = 0; i < n; i++) { const x = P.getX(i) - mx, y = P.getY(i) - my, z = P.getZ(i) - mz; sxx += x * x; sxz += x * z; szz += z * z; sxy += x * y; szy += z * y; }
+    const det = sxx * szz - sxz * sxz || 1, ax = (sxy * szz - szy * sxz) / det, az = (szy * sxx - sxy * sxz) / det;
+    for (let i = 0; i < n; i++) { const x = P.getX(i), z = P.getZ(i); pos[i * 3] = x; pos[i * 3 + 1] = P.getY(i) - (ax * (x - mx) + az * (z - mz)) - my; pos[i * 3 + 2] = z; }
+    icon.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); icon.geometry.computeVertexNormals(); icon.geometry.computeBoundingBox(); icon.geometry.computeBoundingSphere();
+    icon.userData.half = Math.max(...Array.from({length:n}, (_, i) => Math.abs(pos[i * 3 + 1])));
+  }
   if (btn && icon) {
     // 아이콘 세로획(로컬 -Z 방향)을 흡입구 쪽(-X)으로: 버튼 중심축을 기준으로 회전
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0));
@@ -912,8 +919,8 @@ function fixPowerButton(root) {
     icon.position.set(btn.position.x + rel.x, icon.position.y, btn.position.z + rel.z);
     icon.quaternion.premultiply(q);
     // 둥근 윗면(돔) 위에 아이콘이 살짝 올라앉도록 높이 맞춤
-    const iconHalf = .0628 * icon.scale.y, surf = btn.position.y + .151 * btn.scale.y;
-    icon.position.y = surf + iconHalf * .8;
+    const iconHalf = (icon.userData.half ?? .0628) * icon.scale.y, surf = btn.position.y + .151 * btn.scale.y;
+    icon.position.y = surf + iconHalf * .9;
   }
 }
 
@@ -986,7 +993,7 @@ controls.addEventListener('start', () => { anim = null; if (!userMoved) { userMo
 const openSheet = () => [...document.querySelectorAll('.sheet')].find(s => !s.hidden);
 function region() {
   const W = innerWidth, H = innerHeight;
-  const top = Math.round($('#title').getBoundingClientRect().bottom + 6);
+  const top = Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0) + 8;
   let bottom = $('#dock').getBoundingClientRect().top; const sh = openSheet(); if (sh) bottom = Math.min(bottom, sh.getBoundingClientRect().top);
   return {x:0, y:top, w:W, h:Math.max(120, bottom - top)};
 }
@@ -1089,7 +1096,7 @@ function syncRunUI() {
 function syncBin() {
   const pct = Math.round(SIM.collected / DUST_N * 100);
   $('#binFill').style.width = pct + '%'; $('#binTxt').textContent = pct + '%';
-  $('#status').textContent = SIM.mode ? `${SIM.level ? LEVELS[SIM.level].n + ' 작동' : '작동 준비'} · 먼지통 ${pct}%` : 'CMF 편집';
+  const stEl = $('#status'); if (stEl) stEl.textContent = SIM.mode ? `${SIM.level ? LEVELS[SIM.level].n + ' 작동' : '작동 준비'} · 먼지통 ${pct}%` : 'CMF 편집';
 }
 $('#run').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
