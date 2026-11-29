@@ -32,7 +32,7 @@ button:focus-visible,.up:focus-within{outline:2px solid var(--blu);outline-offse
 #dock .tools button.on,#dock .tools button[aria-pressed=true]{background:var(--blu);border-color:var(--blu);color:#fff}
 #dock .pw{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2bd46b;margin-right:6px;vertical-align:middle}
 #dock .pw.off{background:#e2566c}
-@media(max-width:640px){#dock .brand{display:none}#dock .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#dock .tools button{max-width:none;min-height:46px;padding:0 4px}}
+@media(max-width:640px){#dock .brand{display:none}#dock .tools{justify-content:flex-start;scroll-snap-type:x proximity}#dock .tools button{flex:0 0 auto;min-width:104px;min-height:48px;scroll-snap-align:start}}
 /* 아래에서 올라오는 시트 */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto;max-height:74vh;overflow:auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--panel) 97%,transparent);backdrop-filter:blur(14px);border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28)}
 .sheet[hidden]{display:none}
@@ -640,15 +640,18 @@ function layoutOp1(s){
  const f=Math.max(0.45,(H-dH-cH)/H);                       /* 도크 위로 보이는 높이 비율 */
  const t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tv=t*f,th=t*camera.aspect;
  const cy=s.lift+s.h/2;
- const D=Math.max(s.h/(0.30*2*tv),s.w/(0.92*2*th));         /* TV 전체: 위쪽 약 32% 높이, 가로 92% 안에 */
- const dr=RL*0.93/(0.54*2*tv);                               /* 리모컨: 아래쪽 약 58% 높이로 크게 */
+ const D=Math.max(s.h/(0.34*2*tv),s.w/(0.94*2*th));         /* TV 전체: 위쪽 약 36% 높이, 가로 94% 안에 */
+ /* 리모컨: 버튼이 있는 윗부분(길이의 약 62%)이 보이는 높이의 약 55%를 차지하도록 크게 — 버튼 없는 아랫부분은 도크 뒤로 넘어가도 됨 */
+ const dr=RL*0.62*0.93/(0.52*2*tv);
  const rot=new THREE.Euler(-OP.pitch,0,0);
- const tvL=new THREE.Vector3(0,0.60*D*tv,-D).applyEuler(rot);
- const rmL=new THREE.Vector3(0,-0.30*dr*tv,-dr).applyEuler(rot);
+ const tvL=new THREE.Vector3(0,0.58*D*tv,-D).applyEuler(rot);
+ const rmL=new THREE.Vector3(0,-0.33*dr*tv,-dr).applyEuler(rot);
  OP.cam.set(0,cy,0).sub(tvL);
  OP.tgt.copy(OP.cam).add(new THREE.Vector3(0,0,-D).applyEuler(rot));
- remote.position.copy(OP.cam).add(rmL);
- remote.rotation.set(Math.PI/2-OP.pitch-OP.lean,0,0);        /* 버튼면이 카메라 쪽, 윗단은 TV 쪽으로 살짝 눕힘 */
+ const beta=Math.PI/2-OP.pitch-OP.lean;                      /* 버튼면이 카메라 쪽, 윗단은 TV 쪽으로 살짝 눕힘 */
+ const topDir=new THREE.Vector3(0,Math.sin(beta),-Math.cos(beta));
+ remote.position.copy(OP.cam).add(rmL).addScaledVector(topDir,-0.19*RL); /* 버튼 영역 중심을 기준점에 */
+ remote.rotation.set(beta,0,0);
  remote.updateMatrixWorld(true);
  const n=new THREE.Vector3(0,1,0).applyQuaternion(remote.quaternion),side=new THREE.Vector3(-1,0,0).applyQuaternion(remote.quaternion);
  focus.op1=[OP.tgt.toArray(),OP.cam.clone().sub(OP.tgt).toArray()];
