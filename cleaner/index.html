@@ -661,8 +661,8 @@ const glowTex = (() => { const c = document.createElement('canvas'); c.width = c
 const ledGroup = new THREE.Group(); scene.add(ledGroup);
 function buildLedSprites() {
   ledGroup.clear(); if (!SIM.info) return;
-  for (const d of SIM.info.dots) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:SIM.led, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0}));
-    sp.position.copy(d.p).add(new THREE.Vector3(0, .006, 0)); sp.scale.setScalar(.1); sp.renderOrder = 20; ledGroup.add(sp); }
+  for (const d of SIM.info.dots) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:SIM.led, blending:THREE.AdditiveBlending, depthWrite:false, depthTest:false, transparent:true, opacity:0}));
+    sp.position.copy(d.p).add(new THREE.Vector3(0, .006, 0)); sp.scale.setScalar(.085); sp.renderOrder = 20; sp.userData.p = d.p.clone(); ledGroup.add(sp); }
 }
 function applyPower() {
   const lv = SIM.level, I = SIM.info;
@@ -1013,9 +1013,23 @@ renderer.setAnimationLoop(() => {
   if (anim) anim();
   if (hiT0) { const k = (performance.now() - hiT0) / 900; U.uHiT.value = k >= 1 ? 0 : Math.sin(Math.min(1, k) * Math.PI); if (k >= 1) hiT0 = 0; dirty = 2; }
   if (simStep()) dirty = Math.max(dirty, 1);
+  if (ledGroup.children.some(sp => sp.material.opacity > .01)) ledOcclusion();
   const moved = controls.update();
   if (moved || dirty > 0) { renderer.render(scene, camera); if (dirty > 0) dirty--; }
 });
+
+/* LED 글로우: 깊이에 잘리지 않게 그리고, 본체에 가려질 때만 숨김 */
+const ledRay = new THREE.Raycaster(), _lp = new THREE.Vector3(), _cp = new THREE.Vector3();
+const LED_SKIP = /LED_Indicator|Button_Panel|Power_Button|Power_Icon/;
+function ledOcclusion() {
+  if (!model) return; camera.getWorldPosition(_cp);
+  for (const sp of ledGroup.children) {
+    sp.getWorldPosition(_lp); const dir = _lp.clone().sub(_cp), dist = dir.length(); dir.normalize();
+    ledRay.set(_cp, dir); ledRay.far = dist - .004;
+    const hit = ledRay.intersectObject(model, true).find(h => h.object.userData.zone && !LED_SKIP.test(h.object.name));
+    const vis = !hit; if (sp.visible !== vis) { sp.visible = vis; dirty = 2; }
+  }
+}
 
 /* ───────── 모델 탭: 전원 버튼 / 파트 선택 ───────── */
 const ray = new THREE.Raycaster(), cvs = renderer.domElement;
