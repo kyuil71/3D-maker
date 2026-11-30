@@ -404,6 +404,20 @@ body:not(.mA) #dock3d .opv{display:none}
 #deco .tabs button{flex:0 0 auto}
 @media(max-width:640px){#deco .sh{flex-wrap:wrap}#deco .tabs{order:3;flex-basis:100%;justify-content:flex-start}}
 #deco .note{white-space:normal;overflow:visible;text-overflow:clip}
+
+/* 오른쪽 사이드 패널 (실물 조작 · CMF) + 넣고 빼는 손잡이 */
+body{--pw:min(440px,calc(100vw - 44px))}
+.sheet3d{left:auto;right:0;top:env(safe-area-inset-top,0px);bottom:var(--dockH);width:var(--pw);max-width:none;max-height:none;margin:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ padding:0 14px 18px;border-radius:20px 0 0 20px;box-shadow:-12px 0 40px rgba(0,0,0,.25);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sheet3d .sh{position:sticky;top:0;margin:0 -14px;padding:12px 14px 10px;background:color-mix(in srgb,var(--pg) 97%,transparent);border-bottom:1px solid var(--line);z-index:3}
+body.tuck .sheet3d{transform:translateX(100%);box-shadow:none}
+#deco .sh{flex-wrap:wrap}#deco .tabs{order:3;flex-basis:100%;justify-content:flex-start}
+#grip3d{position:fixed;z-index:26;top:calc(50% - var(--dockH)/2);right:var(--pw);transform:translateY(-50%);width:30px;height:110px;padding:0;display:flex;align-items:center;justify-content:center;
+ border:1px solid var(--line);border-right:0;border-radius:14px 0 0 14px;background:color-mix(in srgb,var(--pg) 97%,transparent);backdrop-filter:blur(14px);box-shadow:-6px 0 18px rgba(0,0,0,.18);color:var(--ink2);cursor:pointer;touch-action:none;transition:right .32s cubic-bezier(.2,.8,.2,1)}
+#grip3d[hidden]{display:none}
+#grip3d i{display:block;width:5px;height:54px;border-radius:3px;background:currentColor;opacity:.75}
+#grip3d:active i{opacity:1}
+body.tuck #grip3d{right:0;color:var(--blu)}
 </style>
 </head>
 <body>
@@ -438,6 +452,7 @@ body:not(.mA) #dock3d .opv{display:none}
 </nav>
 <div id="dfloat" class="ui3d" hidden><button data-d="spin" aria-pressed="true">자동 회전</button><button data-m="A">관찰 끝내기</button></div>
 <div id="big2d" class="ui3d" hidden><div id="big2dIn"></div></div>
+<button id="grip3d" hidden aria-label="메뉴 넣기/꺼내기" aria-expanded="true"><i></i></button>
 <section id="sheet" class="ui3d sheet3d" hidden aria-label="실물 조작">
   <div class="sh"><h2>실물 조작</h2><button data-d="sheet">닫기</button></div>
   <div class="grp" id="benchg"></div>
@@ -1594,7 +1609,11 @@ function act(a,hitObj){
  if(a==='drum'){if(S.door)openSheet(true);else flyTo('door')}
 }
 function openSheet(toKg){const s=$('#sheet');s.hidden=false;setDock();if(toKg){const k=s.querySelector('.kg');k&&k.scrollIntoView({block:'center'})}}
+let tuck=false,prevPanel=null;
 function setDock(){
+ const pn=!$('#sheet').hidden?'sheet':!$('#deco').hidden?'deco':null;if(pn!==prevPanel){tuck=false;prevPanel=pn}
+ document.body.classList.toggle('pnl',!!pn);document.body.classList.toggle('tuck',!!pn&&tuck);
+ const g=$('#grip3d');if(g){g.hidden=!pn;g.setAttribute('aria-expanded',String(!tuck));g.setAttribute('aria-label',tuck?'메뉴 꺼내기':'메뉴 넣기')}
  const on={views:!$('#views3d').hidden,xray,lamp:drumLamp,sheet:!$('#sheet').hidden,deco:!$('#deco').hidden,hud:!$('#hud').hidden,spin:autoSpin};
  document.querySelectorAll('#dock3d [data-d],#dfloat [data-d]').forEach(b=>{b.classList.toggle('on',!!on[b.dataset.d]);b.setAttribute('aria-pressed',!!on[b.dataset.d])});
  document.querySelectorAll('#dock3d [data-m]').forEach(b=>{const o=b.dataset.m===mode;b.classList.toggle('on',o);b.setAttribute('aria-selected',o)});
@@ -1677,12 +1696,19 @@ function init(){
   const h=ray.intersectObjects(pick,false)[0];if(h){S.realIdle=0;act(h.object.userData.act,h.object)}});
  host.addEventListener('pointercancel',()=>{down=null});
 
+ { // 사이드 패널 손잡이: 누르면 넣기/꺼내기, 좌우로 밀어도 됨
+  const g=$('#grip3d');let sx=null,moved=false;
+  g.addEventListener('pointerdown',e=>{sx=e.clientX;moved=false;g.setPointerCapture(e.pointerId);e.stopPropagation()});
+  g.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>24&&!moved){moved=true;tuck=dx>0;setDock()}});
+  g.addEventListener('pointerup',e=>{if(sx!=null&&!moved){tuck=!tuck;setDock()}sx=null});
+  g.addEventListener('click',e=>e.stopPropagation());
+ }
  document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)dock(b.dataset.d);const w=e.target.closest('[data-view]');if(w)flyTo(w.dataset.view);const m=e.target.closest('[data-m]');if(m)setMode(m.dataset.m)});
  addEventListener('wm:change',e=>{if(e.detail&&e.detail.what==='doorDenied')shakeT=.5});
  addEventListener('resize',resize);
  addEventListener('wm:change',e=>{const w=e.detail&&e.detail.what;if(w==='error'&&mode==='C'&&S.cycle&&S.cycle.err){if(S.cycle.err==='5C'){baseOpen=true;flyTo('base')}else flyTo('back')}});
  buildMotion();setMode('A','start');setGlass();initDeco();renderReadout();
- window.__3d={THREE,camera,renderer,devObj,P,CFG,AU}; // 점검용
+ window.__3d={THREE,camera,renderer,devObj,P,CFG,AU,M}; // 점검용
  requestAnimationFrame(t=>{last=t;requestAnimationFrame(frame)});
 }
 
@@ -1850,17 +1876,17 @@ const FIN={
 // 텍스처(패턴): 기본 크기(mm/한 칸)·강도·색 섞임·요철
 const PAT={
  none:{name:'없음',scale:20,amt:0,mix:0,bump:0},
- knurl:{name:'널링',scale:6,amt:.8,mix:.25,bump:1},
- carbon:{name:'카본 트윌',scale:14,amt:.8,mix:1,bump:.35},
+ knurl:{name:'널링',scale:10,amt:.8,mix:.25,bump:1},
+ carbon:{name:'카본 트윌',scale:16,amt:.8,mix:1,bump:.35},
  wood:{name:'우드 그레인',scale:220,amt:.85,mix:1,bump:.25},
- leather:{name:'가죽 그레인',scale:16,amt:.75,mix:.6,bump:.8},
- fabric:{name:'패브릭 직조',scale:6,amt:.8,mix:.7,bump:.7},
- terrazzo:{name:'테라조',scale:90,amt:.9,mix:1,bump:.1},
+ leather:{name:'가죽 그레인',scale:18,amt:.75,mix:.6,bump:.8},
+ fabric:{name:'패브릭 직조',scale:20,amt:.8,mix:.7,bump:.7},
+ terrazzo:{name:'테라조',scale:300,amt:.9,mix:1,bump:.1},
  marble:{name:'대리석',scale:320,amt:.8,mix:1,bump:.05},
- perf:{name:'타공',scale:9,amt:1,mix:1,bump:.6},
- honey:{name:'허니컴',scale:14,amt:.7,mix:.35,bump:.9},
- ribs:{name:'리브 라인',scale:7,amt:.7,mix:.2,bump:1},
- grain:{name:'몰드텍 그레인',scale:5,amt:.6,mix:.3,bump:.8}
+ perf:{name:'타공',scale:40,amt:1,mix:1,bump:.6},
+ honey:{name:'허니컴',scale:80,amt:.7,mix:.35,bump:.9},
+ ribs:{name:'리브 라인',scale:24,amt:.7,mix:.2,bump:1},
+ grain:{name:'몰드텍 그레인',scale:40,amt:.6,mix:.3,bump:.8}
 };
 const PAT_CSS={
  none:'background:linear-gradient(135deg,#d0d0cc,#a9a9a5)',
@@ -1982,8 +2008,8 @@ function patCanvas(id){
    for(const ox of[-N,0,N])for(const oy of[-N,0,N]){g.beginPath();for(let q=0;q<6;q++){const an=q/6*T+Math.random()*.6,rr=r*(.6+Math.random()*.5);g.lineTo(x+ox+Math.cos(an)*rr,y+oy+Math.sin(an)*rr)}g.fill()}}}
  else if(id==='marble')put((u,v)=>{const t=fbm(u*3,v*3,3,6);const s=Math.abs(Math.sin((u+v+t*1.8)*T*2));return Math.pow(1-s,6)*.9+fbm(u*8,v*8,8,3)*.25});
  else if(id==='perf'){g.fillStyle='#000';g.fillRect(0,0,N,N);g.fillStyle='#fff';const n=8,cs=N/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=i*cs+(j%2)*cs/2,y=j*cs+cs/2;for(const ox of[-N,0,N]){g.beginPath();g.arc(x+ox,y,cs*.3,0,T);g.fill()}}}
- else if(id==='honey'){g.fillStyle='#fff';g.fillRect(0,0,N,N);g.strokeStyle='#000';g.lineWidth=7;const n=8,w=N/n,h=w*Math.sqrt(3)/2;
-  for(let j=-1;j<=n*1.2;j++)for(let i=-1;i<=n;i++){const x=i*w+(j%2)*w/2,y=j*h;g.beginPath();for(let q=0;q<6;q++){const an=q/6*T+Math.PI/6;g.lineTo(x+Math.cos(an)*w/Math.sqrt(3),y+Math.sin(an)*w/Math.sqrt(3))}g.closePath();g.stroke()}}
+ else if(id==='honey'){g.fillStyle='#fff';g.fillRect(0,0,N,N);g.strokeStyle='#000';g.lineWidth=7;const n=8,w=N/n,rows=10,h=N/rows,ky=h/(w*Math.sqrt(3)/2),R=w/Math.sqrt(3);
+  for(let j=-1;j<=rows;j++)for(let i=-1;i<=n;i++){const x=i*w+(((j%2)+2)%2)*w/2,y=j*h;g.beginPath();for(let q=0;q<6;q++){const an=q/6*T+Math.PI/6;g.lineTo(x+Math.cos(an)*R,y+Math.sin(an)*R*ky)}g.closePath();g.stroke()}}
  else if(id==='ribs')put(u=>.5+.5*Math.sin(u*T*8));
  else if(id==='grain')put((u,v)=>vn(u*170,v*170,170)*.55+vn(u*60,v*60,60)*.45);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
@@ -2006,11 +2032,11 @@ float cmfH=0.,cmfR=0.;`)
 {vec3 w=pow(abs(normalize(vCmfN)),vec3(4.));w/=(w.x+w.y+w.z+1e-5);
  if(uPatOn>.5){vec3 q=vCmfP/uScale;float h=texture2D(uPat,q.zy).r*w.x+texture2D(uPat,q.xz).r*w.y+texture2D(uPat,q.xy).r*w.z;
   cmfH+=h*uBump*uAmt;diffuseColor.rgb=mix(diffuseColor.rgb,uCol2,h*uMix*uAmt);cmfR+=(h-.5)*.25*uAmt;}
- if(uFx>.5){vec2 a=w.x>.5?vCmfP.zy:w.y>.5?vCmfP.xz:vCmfP.xy;float f=0.;
-  if(uFx<1.5){f=cN(vec2(a.x*.012,a.y*5.))*.6+cN(vec2(a.x*.04,a.y*19.))*.4;cmfR+=(f-.5)*.35*uFxAmt;cmfH+=f*.25*uFxAmt;}
-  else if(uFx<2.5){f=cH(floor(vCmfP.xy*3.)+floor(vCmfP.z*3.)*7.13);cmfR+=(f-.5)*.3*uFxAmt;cmfH+=f*.12*uFxAmt;}
-  else if(uFx>3.5&&uFx<4.5){float r=length(a);f=.5+.5*sin(r*9.)*cN(vec2(r*.5,atan(a.y,a.x)*30.));cmfR+=(f-.5)*.3*uFxAmt;cmfH+=f*.3*uFxAmt;}
-  else if(uFx>4.5){f=cH(floor(vCmfP.xy*1.4)+floor(vCmfP.z*1.4)*5.31);cmfR-=step(.82,f)*.25*uFxAmt;diffuseColor.rgb*=1.+step(.82,f)*.6*uFxAmt;}}}`)
+ if(uFx>.5){vec2 a=w.x>.5?vCmfP.zy:w.y>.5?vCmfP.xz:vCmfP.xy;float f=0.,px=max(length(fwidth(vCmfP)),1e-4);
+  if(uFx<1.5){float k1=clamp(1.2-px*1.6,0.,1.),k2=clamp(1.2-px*.35,0.,1.);f=.5+(cN(vec2(a.x*.01,a.y*1.4))-.5)*k1+(cN(vec2(a.x*.004,a.y*.35))-.5)*k2*.8;cmfR+=(f-.5)*.4*uFxAmt;cmfH+=f*.3*uFxAmt;}
+  else if(uFx<2.5){float k=clamp(1.2-px*1.8,0.,1.);f=.5+(cH(floor(vCmfP.xy*1.6)+floor(vCmfP.z*1.6)*7.13)-.5)*k;cmfR+=(f-.5)*.3*uFxAmt;cmfH+=f*.15*uFxAmt;}
+  else if(uFx>3.5&&uFx<4.5){float r=length(a),k=clamp(1.2-px*1.2,0.,1.);f=.5+.5*sin(r*3.)*k*(.6+.4*cN(vec2(r*.3,atan(a.y,a.x)*20.)));cmfR+=(f-.5)*.3*uFxAmt;cmfH+=f*.35*uFxAmt;}
+  else if(uFx>4.5){float k=clamp(1.3-px*.9,.25,1.);f=cH(floor(vCmfP.xy*1.2)+floor(vCmfP.z*1.2)*5.31);float sp=step(.8,f)*k;cmfR-=sp*.25*uFxAmt;diffuseColor.rgb*=1.+sp*.7*uFxAmt;}}}`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+cmfR,.02,1.);')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 if(cmfH!=0.){vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),R1=cross(sY,normal),R2=cross(normal,sX);float dt=dot(sX,R1)*faceDirection;
@@ -2062,7 +2088,7 @@ function applyLight(id){const L=LIGHTS[id];curLight=id;$('#v3d').style.backgroun
 
 /* ---------- CMF 패널 ---------- */
 let decoTab='mat';
-const SLD=[['metal','금속감',0,1,.01],['rough','거칠기',.02,1,.01],['coat','클리어코트',0,1,.01],['op','불투명도',.1,1,.01],['fxAmt','표면 효과 강도',0,1,.01],['patAmt','텍스처 강도',0,1,.01],['scale','텍스처 크기(mm)',2,400,1]];
+const SLD=[['metal','금속감',0,1,.01],['rough','거칠기',.02,1,.01],['coat','클리어코트',0,1,.01],['op','불투명도',.1,1,.01],['fxAmt','표면 효과 강도',0,1,.01],['patAmt','텍스처 강도',0,1,.01],['scale','텍스처 크기(mm)',4,600,1]];
 function chip(attr,val,label,on,extra=''){return `<button ${attr}="${val}" class="${on?'on':''}" aria-pressed="${!!on}" ${extra}>${label}</button>`}
 function renderDeco(){
  const d=$('#deco');if(!d||d.hidden)return;
