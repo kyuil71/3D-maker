@@ -407,6 +407,12 @@ input[type=range]{width:160px;accent-color:var(--blu)}
 .hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));font-size:13px;color:var(--ink2);pointer-events:none;transition:opacity .6s;white-space:nowrap}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--ink2);font-size:16px}
 @media(prefers-reduced-motion:reduce){.hint,.toast3d{transition:none}}
+/* 시뮬레이터 리모컨 그래픽 오버레이 (TV 위) */
+#rHud{position:fixed;left:0;right:0;top:0;z-index:4;overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#rHud::-webkit-scrollbar{display:none}
+#rHud[hidden]{display:none}
+#rHudIn{position:relative;width:100%}
+#rHudIn .remote-3d{position:absolute;pointer-events:auto;transition:opacity .25s}
 /* CMF 시트 */
 #cmfS{max-height:52vh}
 #cmfS .sh{flex-wrap:wrap}#cmfS .ctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;order:3;flex:1 0 100%}
@@ -452,6 +458,7 @@ input[type=range]{width:160px;accent-color:var(--blu)}
 <div id="stage"></div>
 <div id="load">3D 모델 불러오는 중…</div>
 <div class="toast3d" id="toast3d" aria-live="polite"></div>
+<div id="rHud" hidden><div id="rHudIn"></div></div>
 
 
 <nav id="dock" aria-label="TV 조작">
@@ -459,7 +466,8 @@ input[type=range]{width:160px;accent-color:var(--blu)}
  <div class="tools">
   <button data-view="op1">조작 시점1</button>
   <button data-view="hero">전체 보기</button>
-  <button id="hudBtn" aria-pressed="true">리모컨</button>
+  <button id="hudBtn" aria-pressed="false">리모컨</button>
+  <button data-view="r3d">리모컨 3D</button>
   <button data-sheet="cmfS">CMF</button>
   <button data-sheet="set">설정</button>
   <button data-sheet="info"><span class="pw" id="pwDot"></span>상태</button>
@@ -475,7 +483,7 @@ input[type=range]{width:160px;accent-color:var(--blu)}
 
 <section class="sheet" id="cmfS" hidden aria-label="CMF">
  <div class="sh"><h2>CMF</h2><div class="ctabs" role="tablist"><button data-ctab="mat" class="on">소재·색상</button><button data-ctab="fin">표면·텍스처</button><button data-ctab="cw">컬러웨이</button><button data-ctab="env">반사 환경</button></div><button data-sheet="cmfS">닫기</button></div>
- <div id="cPartWrap"><h3>파트 <small id="cPartTxt"></small></h3><div class="chips scroll" id="cPartList"></div></div>
+ <div id="cPartWrap"><div class="chips" id="cGrpList"></div><h3>파트 <small id="cPartTxt"></small></h3><div class="chips scroll" id="cPartList"></div></div>
  <div data-cpane="mat" class="pane">
   <h3>소재 <small id="cMatTxt"></small></h3>
   <div class="chips scroll" id="cCatList"></div>
@@ -494,7 +502,7 @@ input[type=range]{width:160px;accent-color:var(--blu)}
   <div id="cSliders" class="pane"></div>
  </div>
  <div data-cpane="cw" class="pane" hidden>
-  <p class="note">프레임 · 후면 · 스탠드(B 베이스, A 미러, 넥) · 리모컨이 한 번에 바뀝니다. 화면과 단자부는 그대로 둡니다.</p>
+  <p class="note">프레임 · 후면 · 스탠드(B 베이스, A 미러, 넥) · 리모컨(상판·하판·버튼)이 한 번에 바뀝니다. 화면과 단자부는 그대로 둡니다.</p>
   <div class="cw" id="cCwList"></div>
  </div>
  <div data-cpane="env" class="pane" hidden>
@@ -2239,6 +2247,7 @@ let remoteFlipTarget=0;
   gap:new THREE.MeshBasicMaterial({color:0x050506}),
   flute:new THREE.MeshPhysicalMaterial({color:0x1b1c1e,roughness:0.6})
  };
+ RM.bodyBack=RM.body.clone();RM.pframe=RM.btn.clone();
  globalThis.__RM=RM;
  /* ── 본체 형상: 옆면 사진(왼쪽 사이드) 실측 프로파일 × 앞면 사진 평면 폭으로 단면 로프트 ──
     옆면 [y, 뒷면 x, 앞면 x] (px). 윗단은 뒤쪽이 더 크게, 아랫단은 앞쪽으로 치우쳐 둥글게 말려 들어감 */
@@ -2261,8 +2270,10 @@ let remoteFlipTarget=0;
  for(let i=0;i<ts.length-1;i++)for(let j=0;j<NS;j++){const a0=i*NS+j,a1=i*NS+(j+1)%NS,b0=a0+NS,b1=a1+NS;idx.push(a0,a1,b0,a1,b1,b0)}
  const c0=pos.length/3;{const q=sec(0);pos.push(0,RL/2,q.zc)}const c1=pos.length/3;{const q=sec(1);pos.push(0,-RL/2,q.zc)}
  const last=(ts.length-1)*NS;for(let j=0;j<NS;j++){idx.push(c0,(j+1)%NS,j);idx.push(c1,last+j,last+(j+1)%NS)}
- const bgeo=new THREE.BufferGeometry();bgeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bgeo.setIndex(idx);bgeo.computeVertexNormals();
- const bodyMesh=new THREE.Mesh(planarUV(bgeo,'x','y',1/0.02),RM.body);bodyMesh.castShadow=bodyMesh.receiveShadow=true;bodyMesh.renderOrder=-1;lay.add(bodyMesh);
+ /* 상판(앞면 반쪽)·하판(뒷면 반쪽)으로 면을 나눠 CMF를 따로 적용 */
+ const iF=[],iB=[];for(let k=0;k<idx.length;k+=3){let zs=0;for(let m=0;m<3;m++){const v=idx[k+m];zs+=pos[v*3+2]-sec((0.5-pos[v*3+1]/RL)).zc}(zs>=0?iF:iB).push(idx[k],idx[k+1],idx[k+2])}
+ const bgeo=new THREE.BufferGeometry();bgeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bgeo.setIndex([...iF,...iB]);bgeo.addGroup(0,iF.length,0);bgeo.addGroup(iF.length,iB.length,1);bgeo.computeVertexNormals();
+ const bodyMesh=new THREE.Mesh(planarUV(bgeo,'x','y',1/0.02),[RM.body,RM.bodyBack]);bodyMesh.castShadow=bodyMesh.receiveShadow=true;bodyMesh.renderOrder=-1;lay.add(bodyMesh);
  const zf=zFront(0,0), zb=zBack(0,0);
  /* 곡면을 따라가는 인쇄면 */
  const skin=(front,tex,col)=>{const g=new THREE.PlaneGeometry(RW,RL,40,200),p=g.attributes.position,uv=g.attributes.uv;
@@ -2336,7 +2347,7 @@ const bb=geo.boundingBox,hw=bb.max.x+0.00045,hh=bb.max.y+0.00045;
  /* 뒷면: 솔라 패널, 태양 아이콘, 라벨(일반 형태), 아래쪽 그립 플루트 */
  const BXr=px=>-((px-568)/417-0.5)*RW, BYr=py=>(0.5-(py-475)/1605)*RL;
  const panelW=Math.abs(BXr(660)-BXr(890)),panelH=Math.abs(BYr(780)-BYr(1310));
- const frameP=new THREE.Mesh(new RoundedBoxGeometry(panelW+0.0012,panelH+0.0012,0.0006,2,0.0003),RM.btn);frameP.position.set(BXr(775),BYr(1045),zBack(0,BYr(1045))+0.0001);lay.add(frameP);
+ const frameP=new THREE.Mesh(new RoundedBoxGeometry(panelW+0.0012,panelH+0.0012,0.0006,2,0.0003),RM.pframe);frameP.position.set(BXr(775),BYr(1045),zBack(0,BYr(1045))+0.0001);lay.add(frameP);
  const sol=canvasTex(256,600,(x,w,h)=>{x.fillStyle='#55473f';x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=2;for(let yy=0;yy<h;yy+=40){x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke()}
   const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(120,90,140,.18)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(90,120,150,.15)');x.fillStyle=g;x.fillRect(0,0,w,h)},false);
  sol.colorSpace=THREE.SRGBColorSpace;RM.solar.map=sol;
@@ -2391,6 +2402,7 @@ function layoutOp1(s){
   xR=0; yR=top-hR/2;
   OP.scrollMax=Math.max(0,-0.97-(yR-hR/2));                  /* 아래 버튼까지 위로 밀어 올려 볼 수 있는 양 */
  }
+ OP.L={side,xR,yT,hT,halfW:side?(RW/2)/(dr*th):0};
  OP.scroll=Math.min(OP.scroll||0,OP.scrollMax);
  const cy=s.lift+s.h/2;
  OP.cam.set(-xT*D*th,cy-yT*D*tv,D);                        /* 정면을 똑바로 보는 고정 카메라 */
@@ -2402,9 +2414,12 @@ function layoutOp1(s){
  placeRemoteOp();
  focus.op1=[OP.tgt.toArray(),OP.cam.clone().sub(OP.tgt).toArray()];
  focus.remoteBody=focus.remoteKeys=focus.remoteSolar=focus.remoteFlute=focus.op1;
+ layoutHud();
 }
 const _qFace=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0));
+const R3Y=0.42,_eR3=new THREE.Euler(Math.PI/2,0,0);
 function placeRemoteOp(){
+ if(curView==='r3d'){remote.position.set(0,R3Y,0);remote.quaternion.setFromEuler(_eR3);remote.updateMatrixWorld(true);return} /* 리모컨 3D: 화면 중앙에 세워 360° 회전 */
  if(!OP.rem)return;
  /* 카메라 기준 위치 → 월드. 화각이 달라도(반투명 리모컨) 화면 위 같은 위치·크기로 보이게 거리만 보정 */
  const k=Math.tan(THREE.MathUtils.degToRad(OPFOV/2))/Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
@@ -2419,10 +2434,28 @@ function placeRemote(s){layoutOp1(s)}
 let hudOn=false,remoteMats=null,clipOn=null;
 function remoteMaterials(){if(!remoteMats){const set=new Set();remote.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>set.add(m))});remoteMats=[...set].map(m=>({m,o:m.opacity,t:m.transparent,d:m.depthWrite}))}return remoteMats}
 function applyRemoteMode(){
- const op=curView==='op1';remote.visible=op||hudOn;
- const ghost=!op&&hudOn;
- remoteMaterials().forEach(({m,o,t,d})=>{m.transparent=ghost||t;m.opacity=ghost?o*0.3:o;m.depthWrite=ghost?true:d;m.needsUpdate=true});
- const b=document.getElementById('hudBtn');if(b)b.setAttribute('aria-pressed',op||hudOn);
+ remote.visible=curView==='r3d'; /* 3D 리모컨은 '리모컨 3D' 보기에서만 */
+ remoteMaterials().forEach(({m,o,t,d})=>{m.transparent=t;m.opacity=o;m.depthWrite=d;m.needsUpdate=true});
+ const b=document.getElementById('hudBtn');if(b)b.setAttribute('aria-pressed',curView==='op1'||(hudOn&&curView!=='r3d'));
+ layoutHud();
+}
+/* 시뮬레이터 리모컨 그래픽(DOM)을 화면 위에 띄움: 조작 시점1 = 불투명, 전체 보기 + 리모컨 버튼 = 70% 투명.
+   폴드·태블릿: TV 오른쪽 · 일반 폰: TV 아래, 위아래로 밀어 아래 버튼까지 (조작 시점1에서는 TV 아래로만 보임) */
+function layoutHud(){
+ const hud=document.getElementById('rHud'),inn=document.getElementById('rHudIn');if(!hud)return;
+ let rEl=inn.querySelector('.remote-3d');
+ if(!rEl){rEl=document.querySelector('#simHost .remote-3d');if(!rEl)return;inn.appendChild(rEl);
+  hud.addEventListener('click',e=>{const bt=e.target.closest('button');if(bt){const k=document.getElementById('stKey');if(k)k.textContent=bt.getAttribute('aria-label')||bt.id}})}
+ const op=curView==='op1',show=op||(hudOn&&curView!=='r3d');
+ hud.hidden=!show;const L=OP.L;if(!show||!L)return;
+ const el=renderer.domElement,W=el.clientWidth||innerWidth,H=el.clientHeight||innerHeight,Hv=H-document.getElementById('dock').offsetHeight;
+ rEl.style.opacity=op?1:0.3;
+ let sc,left,top,cTop=0;
+ if(L.side){sc=Math.min(0.94*Hv/670,L.halfW*W/184);left=(L.xR+1)/2*W-92*sc;top=(Hv-670*sc)/2}
+ else{sc=0.56*W/184;left=W/2-92*sc;const tb=(1-(L.yT-L.hT/2))/2*Hv;top=tb+0.03*Hv;if(op)cTop=tb}
+ hud.style.top=cTop+'px';hud.style.height=Math.max(0,Hv-cTop)+'px';
+ rEl.style.setProperty('--rs',sc.toFixed(4));rEl.style.left=left.toFixed(1)+'px';rEl.style.top=(top-cTop).toFixed(1)+'px';
+ inn.style.height=(top-cTop+670*sc+24).toFixed(0)+'px';
 }
 function updateClip(){const want=curView==='op1'&&OP.useClip&&!tween;if(want!==clipOn){clipOn=want;remoteMaterials().forEach(({m})=>{m.clippingPlanes=want?[OP.clip]:null;m.needsUpdate=true})}}
 /* 조작 시점에서는 스탠드 숨김 */
@@ -2435,7 +2468,7 @@ let pressAnim=[],toastT=0,ledT=0;
 let down=null;
 function hitButton(e){
  const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
- ray.setFromCamera(ndc,camera);if(!remote.visible)return null;remote.updateMatrixWorld(true);
+ ray.setFromCamera(ndc,camera);if(!remote.visible||curView==='r3d')return null;remote.updateMatrixWorld(true);
  const all=ray.intersectObject(remote,true).filter(h=>!clipOn||OP.clip.distanceToPoint(h.point)>=0); /* 잘려 안 보이는 부분은 제외 */
  if(!all.length)return null;const b=all.find(h=>remoteButtons.includes(h.object));
  return b||{object:null,point:all[0].point,body:true};
@@ -2460,21 +2493,18 @@ function pressHit(hit,e){
 renderer.domElement.addEventListener('pointerdown',e=>{
  const h=hitButton(e),onRemote=!!h,hit=h&&h.object?h:null;
  if(onRemote)e.stopImmediatePropagation(); /* 리모컨 위에서 누르거나 끌 때는 TV 회전 안 함 */
- down={x:e.clientX,y:e.clientY,hit,onRemote,moved:false,s0:OP.scroll||0};
+ down={x:e.clientX,y:e.clientY,hit,onRemote,moved:false,s0:OP.scroll||0,st0:document.getElementById('rHud').scrollTop};
  if(hit&&hit.object.userData.action==='btn-mic'){pressHit(hit,e);down.hit=null} /* 마이크는 누르는 순간 */
  if(hit)e.stopPropagation();
 },{capture:true});
 addEventListener('pointermove',e=>{
  if(!down)return;const dy=e.clientY-down.y;
  if(Math.abs(dy)>8||Math.abs(e.clientX-down.x)>8)down.moved=true;
- if((curView==='op1'||down.onRemote)&&OP.scrollMax>0&&down.moved){ /* 폰: 위아래로 밀어 리모컨 아래쪽 버튼 보기 — 조작 시점·투명 리모컨 공통 */
-  const hpx=renderer.domElement.clientHeight-document.getElementById('dock').offsetHeight;
-  OP.scroll=Math.min(OP.scrollMax,Math.max(0,down.s0-dy/(hpx/2)));placeRemoteOp();
- }
+ if(curView==='op1'&&down.moved)document.getElementById('rHud').scrollTop=down.st0-dy; /* 폰 조작 시점: 화면 어디를 밀어도 리모컨이 위아래로 */
 });
 addEventListener('pointerup',e=>{if(down&&down.hit&&!down.moved)pressHit(down.hit,e);down=null});
 addEventListener('pointercancel',()=>{down=null});
-renderer.domElement.addEventListener('wheel',e=>{if((curView==='op1'||hudOn)&&OP.scrollMax>0){e.preventDefault();OP.scroll=Math.min(OP.scrollMax,Math.max(0,(OP.scroll||0)+e.deltaY*0.002));placeRemoteOp()}},{passive:false});
+renderer.domElement.addEventListener('wheel',e=>{const h=document.getElementById('rHud');if((curView==='op1'||(hudOn&&curView!=='r3d'))&&h.scrollHeight>h.clientHeight+2){e.preventDefault();h.scrollTop+=e.deltaY}},{passive:false});
 function tickRemote(dt){
  pressAnim=pressAnim.filter(p=>{p.t+=dt;const k=p.t<0.08?p.t/0.08:Math.max(0,1-(p.t-0.08)/0.12);p.g.position.z=p.rest-0.0007*k;return p.t<0.2});
  if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.style.opacity=0}
@@ -2492,9 +2522,10 @@ document.getElementById('cmfRemote').innerHTML=CMF_REMOTE.map(row).join('');
 /* ── 카메라 이동 & 강조 ── */
 let tween=null,pulse=null;
 function go(k){
- const f=focus[k]||focus.hero;
+ const f=k==='r3d'?[[0,R3Y,0],[0.1,0.035,0.3]]:(focus[k]||focus.hero);
  const t=new THREE.Vector3(...f[0]);
- curView=k;controls.enabled=k!=='op1';applyRemoteMode();applyStandVis();const wide=['front','side','back','hero'].includes(k),fk=(k==='viewer'||k==='remote'||k==='op1')?1:Math.max(1,Math.pow(0.95/camera.aspect,wide?0.6:0.45));
+ curView=k;controls.enabled=k!=='op1';if(tv)tv.visible=k!=='r3d';controls.maxPolarAngle=k==='r3d'?Math.PI:Math.PI*0.54;controls.minDistance=k==='r3d'?0.1:0.18;{const h=document.getElementById('rHud');if(h)h.scrollTop=0}
+ applyRemoteMode();applyStandVis();if(globalThis.__cmfSync)__cmfSync();const wide=['front','side','back','hero'].includes(k),fk=(k==='viewer'||k==='remote'||k==='op1'||k==='r3d')?1:Math.max(1,Math.pow(0.95/camera.aspect,wide?0.6:0.45));
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===k));
  tween={f0:camera.fov,f1:k==='op1'?OPFOV:baseFov,fp:camera.position.clone(),tp:t.clone().add(new THREE.Vector3(...f[1]).multiplyScalar(fk)),ft:controls.target.clone(),tt:t,k:0};
 }
@@ -2504,13 +2535,13 @@ function highlight(k){
  pulse={mats,t:0};
  document.querySelectorAll('.cmf tr').forEach(r=>r.classList.toggle('on',r.dataset.k===k));
 }
-document.querySelectorAll('.cmf tr').forEach(r=>{const h=()=>{const k=r.dataset.k;openSheet(null);if(k.startsWith('remote'))remoteFlipTarget=k==='remoteSolar'?Math.PI:0;go(k==='back'?'back2':k);highlight(k)};r.onclick=h;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h()}}});
+document.querySelectorAll('.cmf tr').forEach(r=>{const h=()=>{const k=r.dataset.k;openSheet(null);if(k.startsWith('remote'))remoteFlipTarget=k==='remoteSolar'?Math.PI:0;go(k.startsWith('remote')?'r3d':k==='back'?'back2':k);highlight(k)};r.onclick=h;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h()}}});
 
 /* ── UI ── */
-document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{build(+b.dataset.size);setScreen(mode);go(curView==='op1'?'op1':'hero')});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{build(+b.dataset.size);setScreen(mode);go(curView==='op1'||curView==='r3d'?curView:'hero')});
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
 document.querySelectorAll('[data-scr]').forEach(b=>b.onclick=()=>setScreen(b.dataset.scr));
-document.getElementById('flip').onclick=e=>{remoteFlipTarget=remoteFlipTarget?0:Math.PI;e.currentTarget.setAttribute('aria-pressed',!!remoteFlipTarget);go('op1')};
+document.getElementById('flip').onclick=e=>{remoteFlipTarget=remoteFlipTarget?0:Math.PI;e.currentTarget.setAttribute('aria-pressed',!!remoteFlipTarget);if(curView!=='r3d')go('r3d')};
 document.getElementById('cbl').onclick=e=>{showCables=!showCables;if(cablesRef)cablesRef.visible=showCables;e.currentTarget.setAttribute('aria-pressed',showCables);renderer.shadowMap.needsUpdate=true};
 
 renderer.domElement.addEventListener('pointerdown',()=>{tween=null});
@@ -2520,7 +2551,7 @@ function openSheet(id){
  document.querySelectorAll('#dock [data-sheet]').forEach(b=>b.classList.toggle('on',!!id&&!document.getElementById(b.dataset.sheet).hidden));
 }
 document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(b.dataset.sheet));
-document.getElementById('hudBtn').onclick=()=>{if(curView==='op1'){toastEl.textContent='조작 시점에서는 리모컨이 항상 보여요';toastEl.style.opacity=1;toastT=1.4;return}hudOn=!hudOn;applyRemoteMode()};
+document.getElementById('hudBtn').onclick=()=>{if(curView==='op1'){toastEl.textContent='조작 시점에서는 리모컨이 항상 보여요';toastEl.style.opacity=1;toastT=1.4;return}if(curView==='r3d'){hudOn=true;go('hero');return}hudOn=!hudOn;applyRemoteMode()};
 /* 리모컨 → TV */
 remote.addEventListener('press',e=>{document.getElementById('stKey').textContent=e.label});
 /* TV 전원 상태는 시뮬레이터 LED(대기=빨강)로 판단 */
@@ -2589,8 +2620,17 @@ const ZONES=[
  {id:'legs',name:'스탠드 넥',parts:'legs',uv:.3,mats:()=>[M.legs]},
  {id:'cover',name:'스탠드 커버',parts:'cover',uv:.3,mats:()=>[M.cover]},
  {id:'strip',name:'하단 바',parts:'strip',uv:.6,mats:()=>[M.strip]},
- {id:'rbody',name:'리모컨 바디',uv:.02,remote:true,mats:()=>[RMm.body]},
- {id:'rbtn',name:'리모컨 버튼',uv:.02,remote:true,mats:()=>[RMm.btn,RMm.ring],tone:[1,.92]}];
+ {id:'rtop',grp:'remote',name:'상판 (앞면)',uv:.02,remote:true,mats:()=>[RMm.body]},
+ {id:'rbot',grp:'remote',name:'하판 (뒷면)',uv:.02,remote:true,mats:()=>[RMm.bodyBack]},
+ {id:'rbtn',grp:'remote',name:'버튼',uv:.02,remote:true,mats:()=>[RMm.btn]},
+ {id:'rring',grp:'remote',name:'D패드 링 · 볼륨/채널 키',uv:.02,remote:true,mats:()=>[RMm.ring]},
+ {id:'rok',grp:'remote',name:'선택 · AI 버튼',uv:.02,remote:true,mats:()=>[RMm.ok]},
+ {id:'rsolar',grp:'remote',name:'태양광 패널',uv:.02,remote:true,mats:()=>[RMm.solar]},
+ {id:'rpframe',grp:'remote',name:'패널 테두리',uv:.02,remote:true,mats:()=>[RMm.pframe]},
+ {id:'rir',grp:'remote',name:'IR 창',uv:.02,remote:true,mats:()=>[RMm.ir]}];
+ZONES.forEach(z=>z.grp=z.grp||'tv');
+const GRPS=[['tv','TV 본체 · 스탠드'],['remote','리모컨']];
+const ALIAS={rtop:'rbody',rbot:'rbody',rring:'rbtn'};
 /* 리모컨 투명 모드 캐시를 되돌린 뒤 바꾸고 다시 적용 */
 const withRemote=fn=>{if(remoteMats){remoteMats.forEach(({m,o,t,d})=>{m.opacity=o;m.transparent=t;m.depthWrite=d});remoteMats=null}fn();applyRemoteMode()};
 withRemote(()=>ZONES.forEach(z=>{z.orig=z.mats().map(m=>m.clone());z.st=null}));
@@ -2652,14 +2692,15 @@ const COLORWAYS=[
  {id:'carbon',name:'카본 퍼포먼스',dots:['#1d1e20','#3b3d41','#c23b3b','#626368'],z:{frame:['gunmetal'],back:['carbon'],base:['carbon'],mirror:['paint','#c23b3b'],legs:['gunmetal'],cover:['vdi'],rbody:['carbon'],rbtn:['paint','#c23b3b']}}];
 /* ── UI ── */
 const $c=id=>document.getElementById(id);
-let sel=0,cat='금속',cwOn='ref';
+let sel=0,cat='금속',cwOn='ref',grp='tv';
 const Z=()=>ZONES[sel];
 const cur=()=>Z().st||stFromOrig(Z());
 const edit=fn=>{const z=Z();if(!z.st)z.st=stFromOrig(z);fn(z.st);applyZone(z);cwOn=null;render()};
 const ball=c=>`<i class="ball" style="background:${c}"></i>`;
 function render(){
  const z=Z(),st=cur();
- $c('cPartList').innerHTML=ZONES.map((q,i)=>{const s=q.st||stFromOrig(q);return`<button data-i="${i}" class="${i===sel?'on':''}">${ball(s.color)}${q.name}</button>`}).join('');
+ $c('cGrpList').innerHTML=GRPS.map(([k,n])=>`<button data-g="${k}" class="${k===grp?'on':''}">${n}</button>`).join('');
+ $c('cPartList').innerHTML=ZONES.map((q,i)=>{if(q.grp!==grp)return'';const s=q.st||stFromOrig(q);return`<button data-i="${i}" class="${i===sel?'on':''}">${ball(s.color)}${q.name}</button>`}).join('');
  $c('cPartTxt').textContent=z.name+(z.st?'':' · 현재 사양');
  $c('cCatList').innerHTML=CATS.map(c=>`<button data-c="${c}" class="${c===cat?'on':''}">${c}</button>`).join('');
  $c('cMatList').innerHTML=`<button data-m="orig" class="${st.mat==='orig'?'on':''}">현재 사양</button>`+Object.entries(MAT).filter(([,d])=>d.cat===cat).map(([k,d])=>`<button data-m="${k}" class="${st.mat===k?'on':''}">${ball(d.color)}${d.name}</button>`).join('');
@@ -2679,15 +2720,14 @@ function render(){
 $c('cmfS').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.ctab){document.querySelectorAll('#cmfS [data-ctab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#cmfS [data-cpane]').forEach(p=>p.hidden=p.dataset.cpane!==d.ctab);$c('cPartWrap').hidden=d.ctab==='cw'||d.ctab==='env';return}
- if(d.i!==undefined){sel=+d.i;const z=Z(),st=z.st;if(st&&st.mat!=='orig')cat=MAT[st.mat].cat;
-  if(z.parts)highlight(z.parts);else if(curView!=='op1'&&!hudOn){toastEl.textContent='조작 시점1이나 리모컨 버튼으로 리모컨을 띄워 확인하세요';toastEl.style.opacity=1;toastT=2.2}
-  render();return}
+ if(d.i!==undefined){sel=+d.i;const z=Z(),st=z.st;if(st&&st.mat!=='orig')cat=MAT[st.mat].cat;if(z.parts)highlight(z.parts);render();return}
+ if(d.g){setGrp(d.g,true);return}
  if(d.c){cat=d.c;render();return}
  if(d.m){const z=Z();if(d.m==='orig')z.st=null;else z.st=stFromMat(d.m);applyZone(z);cwOn=null;render();return}
  if(d.col){edit(s=>s.color=d.col);return}
  if(d.f){edit(s=>{s.finish=d.f;if(d.f!=='orig'){s.rough=FIN[d.f].rough;s.coat=FIN[d.f].coat}else{const o=Z().orig[0];s.rough=o.roughness;s.coat=o.clearcoat||0}});return}
  if(d.p){edit(s=>s.pat=d.p);return}
- if(d.cw){const c=COLORWAYS.find(x=>x.id===d.cw);ZONES.forEach(z=>{const v=c.z[z.id];z.st=v?stFromMat(v[0],v[1],v[2]):null;applyZone(z)});cwOn=c.id;render();return}
+ if(d.cw){const c=COLORWAYS.find(x=>x.id===d.cw);ZONES.forEach(z=>{const v=c.z[z.id]||c.z[ALIAS[z.id]];z.st=v?stFromMat(v[0],v[1],v[2]):null;applyZone(z)});cwOn=c.id;render();return}
  if(b.id==='cPartReset'){Z().st=null;applyZone(Z());render();return}
  if(b.id==='cAllReset'){ZONES.forEach(z=>{z.st=null;applyZone(z)});cwOn='ref';render();return}
 });
@@ -2697,6 +2737,11 @@ $c('cmfS').addEventListener('input',e=>{const t=e.target;
  if(t.id==='cCol2Pick')edit(s=>s.color2=t.value);
  if(t.id==='cEnv'){const v=+t.value;$c('cEnvTxt').textContent=v;scene.environmentIntensity=v/100;ovScene.environmentIntensity=v/100}
 });
+/* 메인 카테고리: 리모컨을 고르면 '리모컨 3D' 보기로, TV를 고르면 전체 보기로 */
+function setGrp(g,nav){if(g!==grp){grp=g;sel=ZONES.findIndex(z=>z.grp===g)}
+ if(nav){if(g==='remote'&&curView!=='r3d')go('r3d');else if(g==='tv'&&curView==='r3d')go('hero')}
+ render()}
+globalThis.__cmfSync=()=>{const g=curView==='r3d'?'remote':'tv';if(g!==grp)setGrp(g,false)};
 render();
 }
 
@@ -2721,7 +2766,7 @@ renderer.setAnimationLoop(()=>{
  tickRemote(dt);updateClip();
  screenMat.color.setScalar(0);
  if(curView!=='op1'||tween)controls.update();else camera.lookAt(controls.target); /* 조작 시점: 궤도 제어 없이 고정 */
- scrObj.visible=camera.position.z>0.02; /* TV 뒤쪽에서는 화면 DOM을 아예 숨김(display:none) — 거울상 방지 */
+ scrObj.visible=camera.position.z>0.02&&curView!=='r3d'; /* TV 뒤쪽에서는 화면 DOM을 아예 숨김(display:none) — 거울상 방지 */
  placeRemoteOp();
  renderer.render(scene,camera);cssR.render(scene,camera);
  if(remote.visible){ovScene.environment=scene.environment;ovR.render(ovScene,camera)}else if(ovR._drew!==false){ovR.clear();ovR._drew=false}
