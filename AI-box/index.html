@@ -154,6 +154,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .card .ct{padding:1.1cqw 1.4cqw 1.4cqw}
 .card .ct b{display:block;font-size:2.2cqw;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .ct small{display:block;font-size:2cqw;color:var(--mute);margin-top:.3cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .thumbart{position:relative;overflow:hidden}
+.card .thumbart img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.card .thumbart .pl{position:relative;width:6.4cqw;height:6.4cqw;border-radius:50%;display:grid;place-items:center;background:#0008;border:1px solid #ffffff55;backdrop-filter:blur(4px)}
+.card .thumbart .pl .ic{width:3cqw;height:3cqw}
+.card .thumbart .dur{position:absolute;right:1cqw;bottom:1cqw;padding:.3cqw 1cqw;border-radius:1cqw;background:#000b;font-size:2cqw;font-variant-numeric:tabular-nums}
+.card.gold .thumbart .pl{border-color:var(--glow);color:var(--glow)}
 .card.share{flex-basis:46cqw}
 .card.share .art{aspect-ratio:auto;height:17cqw}
 .badge{position:absolute;top:1cqw;left:1cqw;height:3.6cqw;padding:0 1.2cqw;border-radius:1.8cqw;background:#000a;border:1px solid var(--glow);color:var(--glow);font-size:2cqw;font-weight:600;display:flex;align-items:center;gap:.6cqw}
@@ -161,7 +167,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 /* 투사 제어 */
 .pj{flex:1;display:flex;flex-direction:column;gap:1.8cqw;min-height:0;justify-content:center}
 .pj-top{display:grid;grid-template-columns:30cqw minmax(0,1fr);align-items:center;gap:3cqw}
-.beam{height:13cqw}
+.beam{height:13cqw;position:relative}
+.beam-img{position:absolute;right:-1cqw;top:50%;width:14cqw;aspect-ratio:16/9;object-fit:cover;transform:translateY(-50%) perspective(30cqw) rotateY(-14deg);border-radius:.8cqw;border:1px solid rgba(var(--glow-rgb),.6);box-shadow:0 0 2.4cqw var(--glow-a)}
 .beam svg{width:100%;height:100%;overflow:visible}
 .live{display:flex;align-items:center;gap:1.2cqw;font-size:2.6cqw;font-weight:500}
 .pj-top .ttl{font-size:3.4cqw;margin-top:.8cqw;-webkit-line-clamp:1}
@@ -317,7 +324,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
           <li>그래픽 시안의 다크 · 골드 글로우 스타일 적용 (HOME · AI · MUSIC · PROJECTION)</li>
           <li>음악: TV 시뮬레이터 방식으로 곡을 미리 받아 두고, 준비 전에는 잔잔한 패드음을 바로 재생한 뒤 실제 곡으로 교차 페이드</li>
           <li>음악 화면에 볼륨 바 추가 (－ / ＋ 버튼, 음소거)</li>
-          <li>내용을 확인하지 못한 영상 2개는 추측한 이름 대신 중립적인 이름으로 변경</li>
+          <li>프로젝터 영상: 3D-maker/media 폴더의 영상 9개로 교체, 목록에 영상별 대표 이미지 표시</li>
         </ul>
         폰에서는 가로로 돌린 뒤 <b>디스플레이 전체화면</b>을 누르면 실제 비율로 볼 수 있어요. AI 응답은 로컬 데모이고, 초점·키스톤은 미리보기만 바뀌어요.
       </div>
@@ -329,7 +336,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
           <div><b>영상</b><div id="devVideoT" class="tiny">—</div><select id="devVideoSrc" class="dev-sel" aria-label="영상 소스"></select><div id="devVideoS" class="tiny">대기</div></div>
         </div>
       </details>
-      <details class="source-list"><summary>원본 미디어 주소 (전체 27개)</summary><div id="links"></div></details>
+      <details class="source-list"><summary>미디어 주소 (영상 9 · 음악 10)</summary><div id="links"></div></details>
     </section>
   </div>
 </main>
@@ -393,24 +400,17 @@ const BEAM=`<svg viewBox="0 0 300 130" aria-hidden="true"><defs>
 <g fill="#ffe1a0">${[[140,40,6],[170,72,5],[205,30,7],[230,88,5],[255,52,6],[188,55,3],[270,20,4],[262,100,4],[152,82,3],[220,60,3]].map(([x,y,s])=>`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="1"/>`).join('')}</g></svg>`;
 
 /* ---------- 콘텐츠 (원본 27개 주소 유지) ---------- */
-const GTV='https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
+const MEDIA='https://kyuil71.github.io/3D-maker/media/videos/';
 const PROGRAMS=[
-  {title:'Evolve Sample Video 1',ko:'Evolve 샘플 영상 1',genre:'샘플 영상',hue:188,desc:'Evolve 플랫폼 샘플 클립',
-   srcs:['https://videos.evolveplatform.net/videos/cyrtcYHQ5WRjWwvw5dz1p3ZoL7aKNxRoyCiX7Vx0_4050359033.mp4',GTV+'ForBiggerBlazes.mp4']},
-  {title:'MLB Highlights',ko:'MLB 하이라이트',genre:'스포츠',hue:212,desc:'야구 경기 주요 장면 모음',
-   srcs:['https://res.cloudinary.com/demo/video/upload/MLB_Vid.mp4',GTV+'ForBiggerFun.mp4']},
-  {title:'Evolve Sample Video 2',ko:'Evolve 샘플 영상 2',genre:'샘플 영상',hue:160,desc:'Evolve 플랫폼 샘플 클립',
-   srcs:['https://videos.evolveplatform.net/videos/Q4Mnc1HUjSvfMRHTjcQfZOQ7jDMpfMXDAcPEFwrr_4010608385.mp4',GTV+'ForBiggerJoyrides.mp4']},
-  {title:'Ski Jump',ko:'스키 점프',genre:'스포츠',hue:198,desc:'설원 위 스키 점프 장면',
-   srcs:['https://res.cloudinary.com/demo/video/upload/ski_jump.mp4',GTV+'ForBiggerEscapes.mp4']},
-  {title:'Elephants Dream',ko:'엘리펀츠 드림',genre:'애니메이션',hue:40,desc:'블렌더 재단의 첫 오픈 무비',
-   srcs:['https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4',GTV+'ElephantsDream.mp4']},
-  {title:'Big Buck Bunny',ko:'빅 벅 버니',genre:'키즈',hue:100,desc:'숲속 큰 토끼의 유쾌한 단편 애니메이션',
-   srcs:['https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4',GTV+'BigBuckBunny.mp4']},
-  {title:'Friday Life',ko:'금요일 저녁',genre:'라이프',hue:330,desc:'금요일 저녁의 일상을 담은 짧은 클립',
-   srcs:['https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4','https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4']},
-  {title:'Tears of Steel',ko:'티어스 오브 스틸',genre:'SF 영화',hue:205,desc:'블렌더 재단의 SF 단편',
-   srcs:['https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4','https://archive.org/download/Tears-of-Steel/tears_of_steel_1080p.mp4',GTV+'TearsOfSteel.mp4']}
+  {id:'video-28120',title:'도심 액션 영화',ko:'도심 액션 영화',genre:'액션 영화',hue:0,desc:'도심 한복판에서 벌어지는 대규모 액션 장면',dur:32,thumb:'thumbs/video-28120.jpg',srcs:[MEDIA+'video-28120.mp4']},
+  {id:'video-28124',title:'추격 액션 스릴러',ko:'추격 액션 스릴러',genre:'액션 스릴러',hue:20,desc:'폭발과 추격이 이어지는 긴박한 장면',dur:37,thumb:'thumbs/video-28124.jpg',srcs:[MEDIA+'video-28124.mp4']},
+  {id:'video-28125',title:'야구 국가대표 경기',ko:'야구 국가대표 경기',genre:'스포츠 · 야구',hue:210,desc:'국제 대회 야구 중계 하이라이트',dur:38,thumb:'thumbs/video-28125.jpg',srcs:[MEDIA+'video-28125.mp4']},
+  {id:'video-28126',title:'댄스 연습 영상',ko:'댄스 연습 영상',genre:'댄스 · 퍼포먼스',hue:30,desc:'연습실에서 촬영한 그룹 안무 영상',dur:28,thumb:'thumbs/video-28126.jpg',srcs:[MEDIA+'video-28126.mp4']},
+  {id:'video-28128',title:'런닝맨 예능 클립',ko:'런닝맨 예능 클립',genre:'예능',hue:60,desc:'멤버들의 숨바꼭질 미션 장면',dur:32,thumb:'thumbs/video-28128.jpg',srcs:[MEDIA+'video-28128.mp4']},
+  {id:'video-28129',title:'HBO 드라마 장면',ko:'HBO 드라마 장면',genre:'드라마',hue:220,desc:'가족 기업을 둘러싼 오피스 드라마',dur:32,thumb:'thumbs/video-28129.jpg',srcs:[MEDIA+'video-28129.mp4']},
+  {id:'video-28130',title:'MotoGP 레이스',ko:'MotoGP 레이스',genre:'스포츠 · 모터레이싱',hue:120,desc:'서킷 코너를 공략하는 바이크 레이스',dur:42,thumb:'thumbs/video-28130.jpg',srcs:[MEDIA+'video-28130.mp4']},
+  {id:'video-28132',title:'피아노 듀엣 라이브',ko:'피아노 듀엣 라이브',genre:'음악 · 라이브',hue:35,desc:'그랜드 피아노 앞의 듀엣 무대',dur:49,thumb:'thumbs/video-28132.jpg',srcs:[MEDIA+'video-28132.mp4']},
+  {id:'video-28133',title:'유럽 광장 버스킹',ko:'유럽 광장 버스킹',genre:'음악 · 버스킹',hue:40,desc:'노을 진 유럽 광장의 야외 공연',dur:53,thumb:'thumbs/video-28133.jpg',srcs:[MEDIA+'video-28133.mp4']}
 ];
 const MZ='lp_violin-concertos_wolfgang-amadeus-mozart-wolfgang-schneider/';
 const mzSrc=p=>['https://dn720307.ca.archive.org/0/items/'+MZ+p,'https://archive.org/download/'+MZ+p];
@@ -590,22 +590,22 @@ function pageHTML(){
   if(p==='project'){
     const tabs=[['video','영상'],['photo','사진'],['share','화면 공유']];let body='';
     if(S.projectTab==='video')body=`<div class="rail">${PROGRAMS.map((v,i)=>{const on=S.projectMode==='video'&&S.videoIndex===i;
-      return `<button class="card ${on?'gold':'glass'}" data-action="project-video-${i}"><span class="art" style="--h:${v.hue}">${icon('play')}</span>${on?`<span class="badge">투사 중</span>`:''}<span class="ct"><b>${esc(v.ko)}</b><small>${esc(v.genre)}</small></span></button>`}).join('')}</div>`;
+      return `<button class="card ${on?'gold':'glass'}" data-action="project-video-${i}"><span class="art thumbart" style="--h:${v.hue}"><img src="${esc(v.thumb)}" alt="" loading="lazy" onerror="this.remove()"><span class="pl">${icon('play')}</span><span class="dur">${fmt(v.dur)}</span></span>${on?`<span class="badge">투사 중</span>`:''}<span class="ct"><b>${esc(v.ko)}</b><small>${esc(v.genre)}</small></span></button>`}).join('')}</div>`;
     else if(S.projectTab==='photo')body=`<div class="rail">${PHOTOS.map((ph,i)=>{const on=S.projectMode==='photo'&&S.photoIndex===i;
       return `<button class="card ${on?'gold':'glass'}" data-action="project-photo-${i}"><img src="${esc(ph.img)}" alt="" loading="lazy" onerror="${imgFb}">${on?`<span class="badge">투사 중</span>`:''}<span class="ct"><b>${esc(ph.title)}</b><small>음악과 함께 볼 수 있어요</small></span></button>`}).join('')}</div>`;
     else body=`<div class="rail"><button class="card share ${S.projectMode==='share'?'gold':'glass'}" data-action="project-share"><span class="art">${icon('share')}</span><span class="ct"><b>${S.projectMode==='share'?'화면 공유 중':'화면 공유 시작'}</b><small>브라우저에서 탭 · 창 · 화면을 골라요</small></span></button></div>`;
     return `<div class="seg glass" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.projectTab===k}" class="${S.projectTab===k?'on':''}" data-action="tab-${k}">${l}</button>`).join('')}</div><div class="note">눌러서 바로 투사해요</div>${body}`}
   if(p==='projection'){
     if(S.projectMode==='off')return `<div class="empty-state"><div class="ttl">투사 중인 콘텐츠가 없어요</div><button class="gbtn gold" data-action="project">콘텐츠 고르기</button></div>`;
-    let title='',sub='',ctl='',tl='';
-    if(S.projectMode==='video'){const v=PROGRAMS[S.videoIndex];title=v.ko;sub=v.genre+' · '+v.desc;
+    let title='',sub='',ctl='',tl='',thumb='';
+    if(S.projectMode==='video'){const v=PROGRAMS[S.videoIndex];title=v.ko;sub=v.genre+' · '+v.desc;thumb=v.thumb;
       ctl=`<button class="sq glass" data-action="prev-video" aria-label="이전 영상">${icon('rew')}</button><button class="ring sm" data-action="toggle-video" data-role="toggle-video" aria-label="재생">${icon('play')}</button><button class="sq glass" data-action="next-video" aria-label="다음 영상">${icon('ff')}</button>`;
       tl=`<div class="mini-tl"><span data-role="elapsed-video">0:00</span><span>/</span><span data-role="duration-video">--:--</span><span data-role="state-video" style="margin-left:1cqw"></span></div>`}
-    else if(S.projectMode==='photo'){const ph=PHOTOS[S.photoIndex];title=ph.title;sub=`사진 ${S.photoIndex+1} / ${PHOTOS.length}`+(mus.started&&!mus.paused?' · 음악과 함께':'');
+    else if(S.projectMode==='photo'){const ph=PHOTOS[S.photoIndex];title=ph.title;thumb=ph.img;sub=`사진 ${S.photoIndex+1} / ${PHOTOS.length}`+(mus.started&&!mus.paused?' · 음악과 함께':'');
       ctl=`<button class="sq glass" data-action="prev-video" aria-label="이전 사진">${icon('prev')}</button><button class="sq glass" data-action="next-video" aria-label="다음 사진">${icon('next')}</button>`}
     else{title='화면 공유';sub='브라우저 화면을 투사하고 있어요'}
     const cell=(ic,k,v,mn,mx,l)=>`<div class="cell">${icon(ic)}${range(k,v,mn,mx,l)}<label>${l}</label></div>`;
-    return `<div class="pj"><div class="pj-top"><div class="beam">${BEAM}</div><div><div class="live"><i></i>투사 중</div><div class="ttl">${esc(title)}</div><div class="sub2">${esc(sub)}</div>${tl}</div></div>
+    return `<div class="pj"><div class="pj-top"><div class="beam">${BEAM}${thumb?`<img class="beam-img" src="${esc(thumb)}" alt="" onerror="this.remove()">`:''}</div><div><div class="live"><i></i>투사 중</div><div class="ttl">${esc(title)}</div><div class="sub2">${esc(sub)}</div>${tl}</div></div>
       <div class="pj-mid">${ctl}<span class="spacer"></span><button class="gbtn glass" data-action="stop-project">${icon('stop')}투사 끄기</button></div>
       <div class="pj-bot glass">${cell('sun','brightness',S.brightness,0,100,'밝기')}${cell('focus','focus',S.focus,-10,10,'초점')}${cell('keystone','keystone',S.keystone,-30,30,'키스톤')}</div></div>`}
   if(p==='settings')return `<div class="rows">
@@ -639,7 +639,7 @@ function updateChrome(){
   screen.classList.toggle('has-mini',show);
   if(has){
     const th=$('#miniThumb'),item=k==='audio'?STATIONS[mus.idx]:vplayer.item,key=k+':'+item.title;
-    if(th.dataset.key!==key)th.outerHTML=k==='audio'?`<img class="thumb" id="miniThumb" data-key="${esc(key)}" src="${esc(item.img)}" alt="" onerror="${imgFb}">`:`<span class="thumb" id="miniThumb" data-key="${esc(key)}" style="--h:${item.hue}"></span>`;
+    if(th.dataset.key!==key)th.outerHTML=k==='audio'?`<img class="thumb" id="miniThumb" data-key="${esc(key)}" src="${esc(item.img)}" alt="" onerror="${imgFb}">`:`<img class="thumb" id="miniThumb" data-key="${esc(key)}" src="${esc(item.thumb)}" alt="" onerror="${imgFb}">`;
     $('#miniT').textContent=k==='audio'?splitTitle(item.title)[0]:item.ko+' · 투사 중';
     $('#miniToggle').dataset.role='toggle-'+k;$('#miniNext').innerHTML=icon('next');
     updateMedia(k);
@@ -675,7 +675,7 @@ function loadVideo(item,index=0){
   const p=vplayer;p.item=item;p.source=index;const token=++p.token;clearTimeout(p.timer);
   video.pause();p.loading=true;setV(index>0?'retry':'loading',`연결 중 · 소스 ${index+1}/${item.srcs.length}`);
   $('#empty').hidden=true;outLoading(true,item.ko,index>0?'다른 경로로 다시 연결하고 있어요':'영상을 불러오고 있어요');
-  video.src=item.srcs[index];video.load();applyVolume();
+  video.poster=item.thumb||'';video.src=item.srcs[index];video.load();applyVolume();
   p.timer=setTimeout(()=>{if(token===p.token&&p.loading)vFallback(token,'시간 초과')},9000);
   const pr=video.play();
   if(pr)pr.catch(e=>{if(token!==p.token)return;
@@ -804,7 +804,7 @@ function speak(text,done){
 function respond(q){
   const x=q.toLowerCase(),ko=/[가-힣]/.test(q)||!/[a-z]/.test(x),T=(k,e)=>ko?k:e;
   const findVideo=()=>{let i=PROGRAMS.findIndex(v=>x.includes(v.title.toLowerCase())||x.includes(v.ko));
-    const map=[[/sf|공상|steel/,7],[/애니|만화|anim|cartoon/,4],[/아이|키즈|어린이|kids|bunny/,5],[/스포츠|야구|sport|baseball|mlb/,1],[/스키|ski/,3],[/일상|금요일|friday/,6],[/샘플|evolve/,0]];
+    const map=[[/야구|baseball/,2],[/모토|레이스|바이크|motogp|race/,6],[/댄스|춤|안무|dance/,3],[/런닝맨|예능|variety/,4],[/드라마|hbo|drama/,5],[/피아노|듀엣|piano/,7],[/버스킹|광장|busking/,8],[/스릴러|추격|thriller/,1],[/액션|action/,0],[/영화|movie|film/,0],[/스포츠|sport/,2],[/음악|공연|라이브|live|concert/,7]];
     for(const [re,idx] of map)if(i<0&&re.test(x))i=idx;return i};
   const playingKind=()=>S.current==='audio'&&mus.started&&!mus.paused?'audio':S.current==='video'&&vplayer.item&&!video.paused?'video':null;
   if(/(프로젝터|투사|projector|projection)/.test(x)&&/(꺼|끄|중지|그만|멈|off|stop)/.test(x)){
