@@ -31,7 +31,7 @@ fetch('manifest.json').then(r=>r.json()).then(({videos})=>{
   videos.forEach(v=>{
     const el=document.createElement('div');el.className='card';
     el.innerHTML=`<video src="${v.file}" muted loop playsinline preload="metadata" controls></video>
-      <div class="meta"><span><b>${v.id}</b> · ${v.width}×${v.height} · ${v.fps}fps · ${v.duration.toFixed(1)}s · ${v.sizeMB}MB</span>
+      <div class="meta"><span><b>${v.title||v.id}</b> · ${v.width}×${v.height} · ${v.fps}fps · ${v.duration.toFixed(1)}s · ${v.sizeMB}MB</span>
       <button>URL 복사</button></div>`;
     el.querySelector('button').onclick=e=>{
       navigator.clipboard.writeText(v.url).then(()=>{e.target.textContent='복사됨';setTimeout(()=>e.target.textContent='URL 복사',1200)});
