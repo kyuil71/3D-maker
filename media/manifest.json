@@ -1,0 +1,95 @@
+{
+  "updated": "2026-12-01",
+  "videos": [
+    {
+      "id": "video-28120",
+      "file": "videos/video-28120.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28120.mp4",
+      "width": 1072,
+      "height": 594,
+      "fps": 60,
+      "duration": 32.43,
+      "sizeMB": 19.7
+    },
+    {
+      "id": "video-28124",
+      "file": "videos/video-28124.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28124.mp4",
+      "width": 1070,
+      "height": 596,
+      "fps": 24,
+      "duration": 36.95,
+      "sizeMB": 11.5
+    },
+    {
+      "id": "video-28125",
+      "file": "videos/video-28125.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28125.mp4",
+      "width": 1080,
+      "height": 598,
+      "fps": 60,
+      "duration": 37.78,
+      "sizeMB": 8.9
+    },
+    {
+      "id": "video-28126",
+      "file": "videos/video-28126.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28126.mp4",
+      "width": 1074,
+      "height": 592,
+      "fps": 60,
+      "duration": 27.67,
+      "sizeMB": 10.5
+    },
+    {
+      "id": "video-28128",
+      "file": "videos/video-28128.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28128.mp4",
+      "width": 1074,
+      "height": 598,
+      "fps": 60,
+      "duration": 32.32,
+      "sizeMB": 6.4
+    },
+    {
+      "id": "video-28129",
+      "file": "videos/video-28129.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28129.mp4",
+      "width": 1068,
+      "height": 588,
+      "fps": 120,
+      "duration": 32.45,
+      "sizeMB": 6.1
+    },
+    {
+      "id": "video-28130",
+      "file": "videos/video-28130.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28130.mp4",
+      "width": 1068,
+      "height": 598,
+      "fps": 60,
+      "duration": 41.75,
+      "sizeMB": 11.5
+    },
+    {
+      "id": "video-28132",
+      "file": "videos/video-28132.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28132.mp4",
+      "width": 1080,
+      "height": 596,
+      "fps": 60,
+      "duration": 49.19,
+      "sizeMB": 11.2
+    },
+    {
+      "id": "video-28133",
+      "file": "videos/video-28133.mp4",
+      "url": "https://kyuil71.github.io/3D-maker/media/videos/video-28133.mp4",
+      "width": 1068,
+      "height": 598,
+      "fps": 60,
+      "duration": 52.85,
+      "sizeMB": 10.5
+    }
+  ]
+}

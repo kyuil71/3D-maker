@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K · Media</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;font-family:-apple-system,"Pretendard","Noto Sans KR",sans-serif;background:#0e0e10;color:#e8e8ea}
+  header{padding:20px 16px 8px}
+  h1{font-size:18px;margin:0 0 4px;font-weight:600}
+  p.sub{margin:0;color:#8a8a90;font-size:13px}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:16px}
+  .card{background:#18181b;border-radius:12px;overflow:hidden}
+  video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+  .meta{padding:10px 12px;font-size:12px;color:#a0a0a6;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .meta b{color:#e8e8ea;font-weight:600}
+  button{background:#2a2a30;color:#e8e8ea;border:0;border-radius:8px;padding:6px 10px;font-size:12px}
+  button:active{background:#3a3a42}
+</style>
+</head>
+<body>
+<header>
+  <h1>Media</h1>
+  <p class="sub">프로토타입용 영상 · manifest.json</p>
+</header>
+<main id="list"></main>
+<script>
+fetch('manifest.json').then(r=>r.json()).then(({videos})=>{
+  const list=document.getElementById('list');
+  videos.forEach(v=>{
+    const el=document.createElement('div');el.className='card';
+    el.innerHTML=`<video src="${v.file}" muted loop playsinline preload="metadata" controls></video>
+      <div class="meta"><span><b>${v.id}</b> · ${v.width}×${v.height} · ${v.fps}fps · ${v.duration.toFixed(1)}s · ${v.sizeMB}MB</span>
+      <button>URL 복사</button></div>`;
+    el.querySelector('button').onclick=e=>{
+      navigator.clipboard.writeText(v.url).then(()=>{e.target.textContent='복사됨';setTimeout(()=>e.target.textContent='URL 복사',1200)});
+    };
+    list.appendChild(el);
+  });
+});
+</script>
+</body>
+</html>
