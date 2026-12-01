@@ -113,6 +113,8 @@ button{font:inherit}
 .app span{font-size:1.1cqw;font-weight:600}
 .card{flex:0 0 17cqw;height:9.6cqw;border-radius:1.3cqw;position:relative;overflow:hidden;background:#1a1c22;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.35)}
 .card canvas,.card .art{position:absolute;inset:0;width:100%;height:100%}
+.card video.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.card video.cv.on{opacity:1}
 .card .art{background:radial-gradient(90% 120% at 20% 10%,hsl(var(--h) 70% 55%),hsl(calc(var(--h) + 40) 60% 22%) 70%,#0c0d10)}
 .card .info{position:absolute;left:0;right:0;bottom:0;padding:1.6cqw 1cqw .8cqw;background:linear-gradient(to top,rgba(0,0,0,.85),transparent)}
 .card .ti{font-size:1.1cqw;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -739,25 +741,20 @@ document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = svg(el.dat
 /* ---------------- Content ----------------
    각 채널은 여러 소스를 순서대로 시도합니다(앞쪽 = 2026-09 확인된 링크). 전부 실패하면
    화면이 꺼지지 않도록 생성형 대체 화면을 보여주고 20초마다 재시도합니다. */
-const GTV = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
+/* 3D-maker/media 에 올린 동영상 9개 — 페이지를 열 때마다 순서를 무작위로 섞어 30개 채널에 차례로 배치 */
+const MEDIA = 'https://kyuil71.github.io/3D-maker/media/videos/';
 const PROGRAMS = [
-  { title:'Coastal Drone Flight', genre:'여행', hue:188, start:3, desc:'해안선을 따라 나는 드론 항공 영상이에요.',
-    srcs:['https://videos.evolveplatform.net/videos/cyrtcYHQ5WRjWwvw5dz1p3ZoL7aKNxRoyCiX7Vx0_4050359033.mp4', GTV+'ForBiggerBlazes.mp4'] },
-  { title:'MLB Highlights', genre:'스포츠', hue:212, start:0, desc:'야구 경기 주요 장면을 모은 하이라이트 클립이에요.',
-    srcs:['https://res.cloudinary.com/demo/video/upload/MLB_Vid.mp4', GTV+'ForBiggerFun.mp4'] },
-  { title:'Evolve Platform Video', genre:'다큐', hue:160, start:2, desc:'도시와 사람의 움직임을 담은 브랜드 영상이에요.',
-    srcs:['https://videos.evolveplatform.net/videos/Q4Mnc1HUjSvfMRHTjcQfZOQ7jDMpfMXDAcPEFwrr_4010608385.mp4', GTV+'ForBiggerJoyrides.mp4'] },
-  { title:'Ski Jump', genre:'스포츠', hue:198, start:0, desc:'설원 위 스키 점프 장면이에요.',
-    srcs:['https://res.cloudinary.com/demo/video/upload/ski_jump.mp4', GTV+'ForBiggerEscapes.mp4'] },
-  { title:'Elephants Dream', genre:'애니메이션', hue:40, start:5, desc:'기계 세계를 헤매는 두 인물을 그린 최초의 오픈 무비예요.',
-    srcs:['https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4', GTV+'ElephantsDream.mp4'] },
-  { title:'Big Buck Bunny', genre:'키즈', hue:100, start:3, desc:'숲속 큰 토끼의 유쾌한 복수극을 그린 단편 애니메이션이에요.',
-    srcs:['https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4', GTV+'BigBuckBunny.mp4'] },
-  { title:'Friday Life', genre:'라이프', hue:330, start:1, desc:'금요일 저녁의 일상을 담은 짧은 클립이에요.',
-    srcs:['https://interactive-examples.mdn.mozilla.net/media/cc0-videos/friday.mp4', 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'] },
-  { title:'Tears of Steel', genre:'SF 영화', hue:205, start:20, desc:'로봇에 맞서 미래 암스테르담을 지키려는 과학자와 전사들의 이야기를 담은 블렌더 재단의 무료 공개 SF 단편 영화예요.',
-    srcs:['https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4', 'https://archive.org/download/Tears-of-Steel/tears_of_steel_1080p.mp4', GTV+'TearsOfSteel.mp4'] }
+  { title:'The Avengers', genre:'영화', hue:212, start:0, desc:'영화 〈어벤져스〉 클립이에요.', srcs:[MEDIA+'the-avengers.mp4'] },
+  { title:'The Dark Knight', genre:'영화', hue:220, start:0, desc:'영화 〈다크 나이트〉 클립이에요.', srcs:[MEDIA+'the-dark-knight.mp4'] },
+  { title:'2026 APBC', genre:'스포츠', hue:150, start:0, desc:'2026 APBC 야구 경기 클립이에요.', srcs:[MEDIA+'2026-apbc.mp4'] },
+  { title:"ILLIT – It's Me", genre:'음악', hue:320, start:0, desc:"ILLIT 〈It's Me〉 영상 클립이에요.", srcs:[MEDIA+'illit-its-me.mp4'] },
+  { title:'Running Man', genre:'예능', hue:30, start:0, desc:'예능 〈런닝맨〉 클립이에요.', srcs:[MEDIA+'running-man.mp4'] },
+  { title:'Succession', genre:'드라마', hue:200, start:0, desc:'드라마 〈석세션〉 클립이에요.', srcs:[MEDIA+'succession.mp4'] },
+  { title:'2026 MotoGP', genre:'스포츠', hue:5, start:0, desc:'2026 MotoGP 레이스 클립이에요.', srcs:[MEDIA+'2026-motogp.mp4'] },
+  { title:'Shallow', genre:'음악', hue:260, start:0, desc:'〈Shallow〉 음악 영상 클립이에요.', srcs:[MEDIA+'shallow.mp4'] },
+  { title:'Golden Hour', genre:'음악', hue:42, start:0, desc:'〈Golden Hour〉 음악 영상 클립이에요.', srcs:[MEDIA+'golden-hour.mp4'] }
 ];
+for (let i = PROGRAMS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [PROGRAMS[i], PROGRAMS[j]] = [PROGRAMS[j], PROGRAMS[i]]; }
 PROGRAMS.forEach(p => { p.pref = 0; p.status = 'unk'; });
 const CH_MAX = 30;
 const progIndex = ch => (ch - 1) % PROGRAMS.length;
@@ -1011,7 +1008,7 @@ setInterval(() => {
 }, 4000);
 function cardHTML(i, ch, badge) {
   const p = PROGRAMS[i];
-  return `<div class="card" data-ch="${ch}"><div class="art" style="--h:${p.hue}"></div><canvas width="320" height="180"></canvas>${badge ? `<span class="badge">${badge}</span>` : ''}<div class="info"><div class="ti">${p.title}</div><div class="ch">CH ${ch} · ${p.genre}</div></div></div>`;
+  return `<div class="card" data-ch="${ch}"><div class="art" style="--h:${p.hue}"></div><canvas width="320" height="180"></canvas><video class="cv" src="${p.srcs[0]}" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>${badge ? `<span class="badge">${badge}</span>` : ''}<div class="info"><div class="ti">${p.title}</div><div class="ch">CH ${ch} · ${p.genre}</div></div></div>`;
 }
 function paintCard(card) {
   const i = progIndex(+card.dataset.ch), cv = card.querySelector('canvas');
@@ -1019,6 +1016,18 @@ function paintCard(card) {
   else cv.style.display = 'none';
   card.classList.toggle('loading', !thumbs[i] && thumbRunning);
 }
+/* 홈·AI 화면 썸네일 = 각 채널 동영상이 소리 없이 계속 재생 (화면이 열려 있을 때만, 닫히면 일시정지) */
+function syncCardVids() {
+  document.querySelectorAll('#homeCards video.cv, #aiCards video.cv').forEach(v => {
+    if (!v._init) { v._init = true; v.muted = true;
+      v.addEventListener('playing', () => v.classList.add('on'));
+      v.addEventListener('loadedmetadata', () => { const d = v.duration; if (isFinite(d) && d > 6) try { v.currentTime = Math.random() * (d - 4); } catch (_) {} }); }
+    const ov = v.closest('.ov'), want = !!(S.power && ov && ov.classList.contains('show'));
+    if (want && v.paused) { v.preload = 'auto'; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    else if (!want && !v.paused) v.pause();
+  });
+}
+setInterval(syncCardVids, 600);
 function paintCards(root) { root.querySelectorAll('.card').forEach(paintCard); }
 function refreshThumbUI(i) {
   ['#homeCards', '#aiCards'].forEach(sel => $(sel).querySelectorAll('.card').forEach(c => { if (i == null || progIndex(+c.dataset.ch) === i) paintCard(c); }));
@@ -1338,7 +1347,7 @@ function renderHome() {
   $('#homeNowT').textContent = `CH ${S.ch} ${p.title}`; $('#homeNowD').textContent = p.desc;
   $('#homeApps').innerHTML = APPS.map((a, i) => `<div class="app" data-i="${i}" style="--c1:${a.c[0]};--c2:${a.c[1]}">${svg(a.ic)}<span>${a.label}</span></div>`).join('');
   $('#homeCards').innerHTML = PROGRAMS.map((_, i) => cardHTML(i, i + 1, i + 1 === S.ch ? '시청 중' : '')).join('');
-  paintCards($('#homeCards')); focusHome();
+  paintCards($('#homeCards')); focusHome(); syncCardVids();
 }
 function focusHome() {
   const rows = [$('#homeApps'), $('#homeCards')];
