@@ -742,17 +742,17 @@ document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = svg(el.dat
    각 채널은 여러 소스를 순서대로 시도합니다(앞쪽 = 2026-09 확인된 링크). 전부 실패하면
    화면이 꺼지지 않도록 생성형 대체 화면을 보여주고 20초마다 재시도합니다. */
 /* 3D-maker/media 에 올린 동영상 9개 — 페이지를 열 때마다 순서를 무작위로 섞어 30개 채널에 차례로 배치 */
-const MEDIA = 'https://kyuil71.github.io/3D-maker/media/videos/';
+const MEDIA = 'https://kyuil71.github.io/3D-maker/media/videos-tv/', THUMB = 'https://kyuil71.github.io/3D-maker/media/thumbs/'; /* TV용: H.264 30fps·faststart, 썸네일: 360p 10초 클립 + 정지 이미지 */
 const PROGRAMS = [
-  { title:'The Avengers', genre:'영화', hue:212, start:0, desc:'영화 〈어벤져스〉 클립이에요.', srcs:[MEDIA+'the-avengers.mp4'] },
-  { title:'The Dark Knight', genre:'영화', hue:220, start:0, desc:'영화 〈다크 나이트〉 클립이에요.', srcs:[MEDIA+'the-dark-knight.mp4'] },
-  { title:'2026 APBC', genre:'스포츠', hue:150, start:0, desc:'2026 APBC 야구 경기 클립이에요.', srcs:[MEDIA+'2026-apbc.mp4'] },
-  { title:"ILLIT – It's Me", genre:'음악', hue:320, start:0, desc:"ILLIT 〈It's Me〉 영상 클립이에요.", srcs:[MEDIA+'illit-its-me.mp4'] },
-  { title:'Running Man', genre:'예능', hue:30, start:0, desc:'예능 〈런닝맨〉 클립이에요.', srcs:[MEDIA+'running-man.mp4'] },
-  { title:'Succession', genre:'드라마', hue:200, start:0, desc:'드라마 〈석세션〉 클립이에요.', srcs:[MEDIA+'succession.mp4'] },
-  { title:'2026 MotoGP', genre:'스포츠', hue:5, start:0, desc:'2026 MotoGP 레이스 클립이에요.', srcs:[MEDIA+'2026-motogp.mp4'] },
-  { title:'Shallow', genre:'음악', hue:260, start:0, desc:'〈Shallow〉 음악 영상 클립이에요.', srcs:[MEDIA+'shallow.mp4'] },
-  { title:'Golden Hour', genre:'음악', hue:42, start:0, desc:'〈Golden Hour〉 음악 영상 클립이에요.', srcs:[MEDIA+'golden-hour.mp4'] }
+  { title:'The Avengers', genre:'영화', hue:212, start:0, desc:'영화 〈어벤져스〉 클립이에요.', srcs:[MEDIA+'the-avengers.mp4'], thumb:THUMB+'the-avengers.mp4', poster:THUMB+'the-avengers.jpg' },
+  { title:'The Dark Knight', genre:'영화', hue:220, start:0, desc:'영화 〈다크 나이트〉 클립이에요.', srcs:[MEDIA+'the-dark-knight.mp4'], thumb:THUMB+'the-dark-knight.mp4', poster:THUMB+'the-dark-knight.jpg' },
+  { title:'2026 APBC', genre:'스포츠', hue:150, start:0, desc:'2026 APBC 야구 경기 클립이에요.', srcs:[MEDIA+'2026-apbc.mp4'], thumb:THUMB+'2026-apbc.mp4', poster:THUMB+'2026-apbc.jpg' },
+  { title:"ILLIT – It's Me", genre:'음악', hue:320, start:0, desc:"ILLIT 〈It's Me〉 영상 클립이에요.", srcs:[MEDIA+'illit-its-me.mp4'], thumb:THUMB+'illit-its-me.mp4', poster:THUMB+'illit-its-me.jpg' },
+  { title:'Running Man', genre:'예능', hue:30, start:0, desc:'예능 〈런닝맨〉 클립이에요.', srcs:[MEDIA+'running-man.mp4'], thumb:THUMB+'running-man.mp4', poster:THUMB+'running-man.jpg' },
+  { title:'Succession', genre:'드라마', hue:200, start:0, desc:'드라마 〈석세션〉 클립이에요.', srcs:[MEDIA+'succession.mp4'], thumb:THUMB+'succession.mp4', poster:THUMB+'succession.jpg' },
+  { title:'2026 MotoGP', genre:'스포츠', hue:5, start:0, desc:'2026 MotoGP 레이스 클립이에요.', srcs:[MEDIA+'2026-motogp.mp4'], thumb:THUMB+'2026-motogp.mp4', poster:THUMB+'2026-motogp.jpg' },
+  { title:'Shallow', genre:'음악', hue:260, start:0, desc:'〈Shallow〉 음악 영상 클립이에요.', srcs:[MEDIA+'shallow.mp4'], thumb:THUMB+'shallow.mp4', poster:THUMB+'shallow.jpg' },
+  { title:'Golden Hour', genre:'음악', hue:42, start:0, desc:'〈Golden Hour〉 음악 영상 클립이에요.', srcs:[MEDIA+'golden-hour.mp4'], thumb:THUMB+'golden-hour.mp4', poster:THUMB+'golden-hour.jpg' }
 ];
 for (let i = PROGRAMS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [PROGRAMS[i], PROGRAMS[j]] = [PROGRAMS[j], PROGRAMS[i]]; }
 PROGRAMS.forEach(p => { p.pref = 0; p.status = 'unk'; });
@@ -901,8 +901,15 @@ async function tune(ch, { rotate = false } = {}) {
   render(); startPainter();
   setTimeout(() => { if (tok === tuneTok && S.power && S.ch === ch && S.noSignal && S.mode === 'tv') tune(ch, { rotate:true }); }, 20000);
 }
+function mainAhead() {   // 지금 보는 영상이 앞으로 몇 초 받아져 있는지
+  const v = V[act]; let a = 0;
+  try { const b = v.buffered; for (let k = 0; k < b.length; k++) if (b.start(k) <= v.currentTime + .2) a = Math.max(a, b.end(k) - v.currentTime); } catch (_) {}
+  const left = isFinite(v.duration) ? v.duration - v.currentTime : 1e9;
+  return a >= left - .5 ? 1e9 : a;
+}
 function prefetch(tok) {
   if (tok !== tuneTok || !S.power) return;
+  if (mainAhead() < 15) { setTimeout(() => prefetch(tok), 2000); return; }   // 현재 채널을 먼저 충분히 받은 뒤 다음 채널 준비
   const nextCh = S.ch >= CH_MAX ? 1 : S.ch + 1;
   const p = progOf(nextCh), idle = V[1 - act];
   idle.preload = 'auto'; idle.muted = true;
@@ -1001,14 +1008,14 @@ function drawCover(ctx, src, cr, w, h) {
 /* ---------------- Thumbnails (채널의 실제 화면을 카드에 사용) ---------------- */
 const thumbs = PROGRAMS.map(() => null);
 setInterval(() => {
-  if (!S.power || S.mode !== 'tv' || S.noSignal) return;
+  if (!S.power || S.mode !== 'tv' || S.noSignal || thumbs[progIndex(S.ch)]) return;   // 정지 이미지가 있으면 캡처 생략
   const v = V[act]; if (v.readyState < 2 || !v.videoWidth || +v.dataset.ch !== S.ch) return;
   const i = progIndex(S.ch);
   try { const fresh = !thumbs[i]; thumbs[i] = rawFrame(v, thumbs[i]); if (v._cors) addBarSample(PROGRAMS[i], thumbs[i]); if (fresh) refreshThumbUI(i); } catch (_) {}
-}, 4000);
+}, 10000);
 function cardHTML(i, ch, badge) {
   const p = PROGRAMS[i];
-  return `<div class="card" data-ch="${ch}"><div class="art" style="--h:${p.hue}"></div><canvas width="320" height="180"></canvas><video class="cv" src="${p.srcs[0]}" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>${badge ? `<span class="badge">${badge}</span>` : ''}<div class="info"><div class="ti">${p.title}</div><div class="ch">CH ${ch} · ${p.genre}</div></div></div>`;
+  return `<div class="card" data-ch="${ch}"><div class="art" style="--h:${p.hue}"></div><canvas width="320" height="180"></canvas><video class="cv" data-src="${p.thumb}" poster="${p.poster}" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback></video>${badge ? `<span class="badge">${badge}</span>` : ''}<div class="info"><div class="ti">${p.title}</div><div class="ch">CH ${ch} · ${p.genre}</div></div></div>`;
 }
 function paintCard(card) {
   const i = progIndex(+card.dataset.ch), cv = card.querySelector('canvas');
@@ -1017,14 +1024,19 @@ function paintCard(card) {
   card.classList.toggle('loading', !thumbs[i] && thumbRunning);
 }
 /* 홈·AI 화면 썸네일 = 각 채널 동영상이 소리 없이 계속 재생 (화면이 열려 있을 때만, 닫히면 일시정지) */
-function syncCardVids() {
-  document.querySelectorAll('#homeCards video.cv, #aiCards video.cv').forEach(v => {
-    if (!v._init) { v._init = true; v.muted = true;
-      v.addEventListener('playing', () => v.classList.add('on'));
-      v.addEventListener('loadedmetadata', () => { const d = v.duration; if (isFinite(d) && d > 6) try { v.currentTime = Math.random() * (d - 4); } catch (_) {} }); }
-    const ov = v.closest('.ov'), want = !!(S.power && ov && ov.classList.contains('show'));
-    if (want && v.paused) { v.preload = 'auto'; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
-    else if (!want && !v.paused) v.pause();
+function syncCardVids() {   // 포커스된 카드와 양옆 3개만 재생, 나머지는 정지 화면
+  const ready = S.power && (S.mode !== 'tv' || S.noSignal || mainAhead() >= 6);   // 본 화면 영상을 먼저 받은 뒤
+  ['#homeCards', '#aiCards'].forEach(sel => {
+    const cards = [...$(sel).children], ov = $(sel).closest('.ov'), shown = !!(ov && ov.classList.contains('show'));
+    let fi = cards.findIndex(c => c.classList.contains('f'));
+    if (fi < 0) fi = Math.max(0, cards.findIndex(c => +c.dataset.ch === S.ch));
+    cards.forEach((c, i) => {
+      const v = c.querySelector('video.cv'); if (!v) return;
+      if (!v._init) { v._init = true; v.muted = true; v.addEventListener('playing', () => v.classList.add('on')); }
+      const want = shown && ready && Math.abs(i - fi) <= 1;
+      if (want && v.paused) { if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; } const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else if (!want && !v.paused) v.pause();
+    });
   });
 }
 setInterval(syncCardVids, 600);
@@ -1052,56 +1064,18 @@ function frameReady(v) {
     else setTimeout(res, 300);
   });
 }
-async function buildThumbs() {
+async function buildThumbs() {   /* 미리 만든 정지 이미지(수십 KB)로 썸네일 — 전원 켤 때 영상 9개를 받던 부담 제거 */
   if (thumbRunning) return;
   thumbRunning = true; refreshThumbUI();
-  const tv = document.createElement('video');
-  tv.muted = true; tv.playsInline = true; tv.setAttribute('playsinline', ''); tv.preload = 'auto';
-  // display:none이면 일부 브라우저가 프레임을 디코딩하지 않아 화면 밖에 투명하게 둡니다
-  tv.style.cssText = 'position:fixed;left:-10000px;top:0;width:320px;height:180px;opacity:0;pointer-events:none';
-  document.body.appendChild(tv);
-  const order = PROGRAMS.map((_, i) => i).sort((a, b) => (a === progIndex(S.ch)) - (b === progIndex(S.ch)));
-  for (const i of order) {
-    if (!S.power) break;
-    const p = PROGRAMS[i];
-    if (thumbs[i]) { if (p.status !== 'ok') p.status = 'ok'; continue; }
-    let got = false;
-    for (let k = 0; k < p.srcs.length && !got && S.power; k++) {
-      const si = (p.pref + k) % p.srcs.length, url = p.srcs[si];
-      let ok = false, usedCors = false;
-      for (const cors of corsModes(url)) {
-        if (cors) tv.crossOrigin = 'anonymous'; else tv.removeAttribute('crossorigin');
-        tv.src = url; try { tv.load(); } catch (_) {}
-        ok = await new Promise(res => {
-          const done = r => { tv.onloadeddata = tv.onerror = null; clearTimeout(t); res(r); };
-          tv.onloadeddata = () => done(true); tv.onerror = () => done(false);
-          const t = setTimeout(() => done(false), 12000);
-        });
-        if (ok) { usedCors = cors; if (cors) corsOK[url] = true; break; }
-        if (!(cors && tv.error)) break;
-        corsOK[url] = false;
-      }
-      if (!ok) continue;
-      const d = tv.duration, at = isFinite(d) && d > 0 ? Math.min(p.start + 4, d * .35) : p.start + 2;
-      await once(tv, 'seeked', 5000, () => { tv.currentTime = Math.max(.5, at); });
-      try { const pp = tv.play(); if (pp && pp.then) await Promise.race([pp, wait(2500)]); } catch (_) {}
-      await frameReady(tv); tv.pause();
-      if (tv.videoWidth) {
-        try { const c = rawFrame(tv); if (!thumbs[i]) thumbs[i] = c; if (usedCors) addBarSample(p, c); } catch (_) {}
-        if (usedCors && isFinite(d) && d > 0) {   // 여백 판단용 두 번째 프레임
-          await once(tv, 'seeked', 4000, () => { tv.currentTime = Math.min(d - .5, Math.max(at + 6, d * .6)); });
-          await frameReady(tv);
-          try { addBarSample(p, rawFrame(tv)); } catch (_) {}
-        }
-      }
-      p.pref = si; p.status = 'ok'; got = true;
-    }
-    if (!got && p.status !== 'ok') p.status = 'bad';
-    refreshThumbUI(i);
-  }
-  tv.pause(); tv.removeAttribute('src'); try { tv.load(); } catch (_) {} tv.remove();
+  const load = (url, cors) => new Promise(res => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous';
+    im.onload = () => res(im); im.onerror = () => res(cors ? load(url, false) : null); im.src = url; });
+  await Promise.all(PROGRAMS.map(async (p, i) => {
+    if (thumbs[i] || !p.poster) return;
+    const im = await load(p.poster, true); if (!im) return;
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    c.getContext('2d').drawImage(im, 0, 0); thumbs[i] = c; p.status = 'ok'; refreshThumbUI(i);
+  }));
   thumbRunning = false; refreshThumbUI();
-  if (S.power && thumbs.some(t => !t)) setTimeout(() => { if (S.power) buildThumbs(); }, 60000);
 }
 
 /* ---------------- Generative painter (앰비언트 / 대체 화면) ---------------- */
@@ -2686,6 +2660,7 @@ function applyZone(z){
   }
   m.needsUpdate=true});
  if(z.remote)withRemote(apply);else apply();
+ globalThis.__needR=3;
  renderer.shadowMap.needsUpdate=true;
 }
 const stFromOrig=z=>{const o=z.orig[0];return{mat:'orig',color:'#'+o.color.getHexString(),color2:'#3a3a3a',finish:'orig',rough:o.roughness,metal:o.metalness,coat:o.clearcoat||0,op:o.opacity,pat:'orig',patScale:1,patAmt:.8}};
@@ -2744,7 +2719,7 @@ $c('cmfS').addEventListener('input',e=>{const t=e.target;
  if(t.dataset.s){const k=t.dataset.s,v=+t.value;t.nextElementSibling.textContent=v.toFixed(2);const z=Z();if(!z.st)z.st=stFromOrig(z);z.st[k]=v;applyZone(z);cwOn=null;return}
  if(t.id==='cColPick')edit(s=>s.color=t.value);
  if(t.id==='cCol2Pick')edit(s=>s.color2=t.value);
- if(t.id==='cEnv'){const v=+t.value;$c('cEnvTxt').textContent=v;scene.environmentIntensity=v/100;ovScene.environmentIntensity=v/100}
+ if(t.id==='cEnv'){const v=+t.value;$c('cEnvTxt').textContent=v;scene.environmentIntensity=v/100;ovScene.environmentIntensity=v/100;globalThis.__needR=3}
 });
 /* 메인 카테고리: 리모컨을 고르면 '리모컨 3D' 보기로, TV를 고르면 전체 보기로 */
 function setGrp(g,nav){if(g!==grp){grp=g;sel=ZONES.findIndex(z=>z.grp===g)}
@@ -2754,7 +2729,7 @@ globalThis.__cmfSync=()=>{const g=curView==='r3d'?'remote':'tv';if(g!==grp)setGr
 render();
 }
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;
+function resize(){globalThis.__needR=3;const w=stage.clientWidth,h=stage.clientHeight;
  const dH=document.getElementById('dock').offsetHeight,cH=0;
  document.documentElement.style.setProperty('--dockH',dH+'px');document.documentElement.style.setProperty('--chipH',cH+'px');
  renderer.setSize(w,h,false);cssR.setSize(w,h);ovR.setPixelRatio(renderer.getPixelRatio());ovR.setSize(w,h,false);camera.aspect=w/h;baseFov=w<700?46:32;camera.fov=curViewSafe()==='op1'?OPFOV:baseFov;camera.setViewOffset(w,h,0,(dH+cH)/2,w,h);camera.updateProjectionMatrix();
@@ -2767,7 +2742,7 @@ camera.fov=baseFov;camera.updateProjectionMatrix();layoutOp1(curS);
 {const f=focus.hero,fk=Math.max(1,Math.pow(0.95/camera.aspect,0.6));controls.target.set(...f[0]);camera.position.set(...f[0]).add(new THREE.Vector3(...f[1]).multiplyScalar(fk))}
 curView='hero';controls.enabled=true;applyStandVis();applyRemoteMode();document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view==='hero'));
 document.getElementById('load').remove();
-const clock=new THREE.Clock();
+const clock=new THREE.Clock(),_vmC=new THREE.Matrix4(),_pmC=new THREE.Matrix4();let _lastR=0;globalThis.__needR=3;
 renderer.setAnimationLoop(()=>{
  const dt=clock.getDelta();
  if(tween){tween.k=Math.min(1,tween.k+dt*1.6);const e=1-Math.pow(1-tween.k,3);camera.position.lerpVectors(tween.fp,tween.tp,e);if(tween.f0!==tween.f1){camera.fov=tween.f0+(tween.f1-tween.f0)*e;camera.updateProjectionMatrix()}controls.target.lerpVectors(tween.ft,tween.tt,e);if(tween.k>=1)tween=null}
@@ -2777,7 +2752,13 @@ renderer.setAnimationLoop(()=>{
  if(curView!=='op1'||tween)controls.update();else camera.lookAt(controls.target); /* 조작 시점: 궤도 제어 없이 고정 */
  scrObj.visible=camera.position.z>0.02&&curView!=='r3d'; /* TV 뒤쪽에서는 화면 DOM을 아예 숨김(display:none) — 거울상 방지 */
  placeRemoteOp();
- renderer.render(scene,camera);cssR.render(scene,camera);
+ camera.updateMatrixWorld();
+ if(!_vmC.equals(camera.matrixWorld)||!_pmC.equals(camera.projectionMatrix)){_vmC.copy(camera.matrixWorld);_pmC.copy(camera.projectionMatrix);globalThis.__needR=3}
+ { /* 3D 장면은 카메라·재질이 바뀔 때만 다시 그림(가만히 있을 땐 0.5초마다) — 영상 재생에 여유 */
+  const now=performance.now();
+  if(globalThis.__needR>0||tween||pulse||renderer.shadowMap.needsUpdate||now-_lastR>500){renderer.render(scene,camera);_lastR=now;if(globalThis.__needR>0)globalThis.__needR--}
+ }
+ cssR.render(scene,camera);
  if(remote.visible){ovScene.environment=scene.environment;ovR.render(ovScene,camera)}else if(ovR._drew!==false){ovR.clear();ovR._drew=false}
  if(remote.visible)ovR._drew=true;
 });

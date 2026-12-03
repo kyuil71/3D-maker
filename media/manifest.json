@@ -10,7 +10,19 @@
       "height": 594,
       "fps": 60,
       "duration": 32.43,
-      "sizeMB": 19.7
+      "sizeMB": 19.7,
+      "tv": {
+        "file": "videos-tv/the-avengers.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/the-avengers.mp4",
+        "fps": 30,
+        "sizeMB": 5.2,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/the-avengers.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/the-avengers.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     },
     {
       "id": "the-dark-knight",
@@ -21,7 +33,19 @@
       "height": 596,
       "fps": 24,
       "duration": 36.95,
-      "sizeMB": 11.5
+      "sizeMB": 11.5,
+      "tv": {
+        "file": "videos-tv/the-dark-knight.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/the-dark-knight.mp4",
+        "fps": 30,
+        "sizeMB": 4.9,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/the-dark-knight.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/the-dark-knight.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     },
     {
       "id": "2026-apbc",
@@ -32,7 +56,19 @@
       "height": 598,
       "fps": 60,
       "duration": 37.78,
-      "sizeMB": 8.9
+      "sizeMB": 8.9,
+      "tv": {
+        "file": "videos-tv/2026-apbc.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/2026-apbc.mp4",
+        "fps": 30,
+        "sizeMB": 3.9,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/2026-apbc.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/2026-apbc.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     },
     {
       "id": "illit-its-me",
@@ -43,7 +79,19 @@
       "height": 592,
       "fps": 60,
       "duration": 27.67,
-      "sizeMB": 10.5
+      "sizeMB": 10.5,
+      "tv": {
+        "file": "videos-tv/illit-its-me.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/illit-its-me.mp4",
+        "fps": 30,
+        "sizeMB": 3.6,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/illit-its-me.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/illit-its-me.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     },
     {
       "id": "running-man",
@@ -54,7 +102,19 @@
       "height": 598,
       "fps": 60,
       "duration": 32.32,
-      "sizeMB": 6.4
+      "sizeMB": 6.4,
+      "tv": {
+        "file": "videos-tv/running-man.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/running-man.mp4",
+        "fps": 30,
+        "sizeMB": 3.2,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/running-man.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/running-man.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     },
     {
       "id": "succession",
@@ -65,7 +125,19 @@
       "height": 588,
       "fps": 120,
       "duration": 32.45,
-      "sizeMB": 6.1
+      "sizeMB": 6.1,
+      "tv": {
+        "file": "videos-tv/succession.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/succession.mp4",
+        "fps": 30,
+        "sizeMB": 2.0,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/succession.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/succession.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     },
     {
       "id": "2026-motogp",
@@ -76,7 +148,19 @@
       "height": 598,
       "fps": 60,
       "duration": 41.75,
-      "sizeMB": 11.5
+      "sizeMB": 11.5,
+      "tv": {
+        "file": "videos-tv/2026-motogp.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/2026-motogp.mp4",
+        "fps": 30,
+        "sizeMB": 5.4,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/2026-motogp.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/2026-motogp.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     },
     {
       "id": "shallow",
@@ -87,7 +171,19 @@
       "height": 596,
       "fps": 60,
       "duration": 49.19,
-      "sizeMB": 11.2
+      "sizeMB": 11.2,
+      "tv": {
+        "file": "videos-tv/shallow.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/shallow.mp4",
+        "fps": 30,
+        "sizeMB": 4.2,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/shallow.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/shallow.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     },
     {
       "id": "golden-hour",
@@ -98,7 +194,19 @@
       "height": 598,
       "fps": 60,
       "duration": 52.85,
-      "sizeMB": 10.5
+      "sizeMB": 10.5,
+      "tv": {
+        "file": "videos-tv/golden-hour.mp4",
+        "url": "https://kyuil71.github.io/3D-maker/media/videos-tv/golden-hour.mp4",
+        "fps": 30,
+        "sizeMB": 4.4,
+        "note": "H.264 yuv420p 30fps, keyframe 2s, faststart"
+      },
+      "thumb": {
+        "clip": "https://kyuil71.github.io/3D-maker/media/thumbs/golden-hour.mp4",
+        "poster": "https://kyuil71.github.io/3D-maker/media/thumbs/golden-hour.jpg",
+        "note": "360p 24fps 10s, no audio"
+      }
     }
   ],
   "music": [
