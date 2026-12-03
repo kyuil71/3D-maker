@@ -265,7 +265,9 @@ button{font:inherit}
 .mu-item.cur .n{opacity:0}
 .mu-bars{display:none;align-items:flex-end;gap:.18cqw;height:1.1cqw;width:1.4cqw}
 .mu-item.cur .mu-bars{display:flex}
-.mu-bars i{width:.22cqw;background:#9fe6ff;border-radius:1px;animation:eq 1.05s ease-in-out infinite}
+.mu-bars i{width:.22cqw;height:20%;background:#9fe6ff;border-radius:1px;animation:eqs 1.05s ease-in-out infinite}
+/* 목록 막대: 큰 제목 아래 막대와 같은 비율(박스 높이의 20%↔100%)로 움직여 박스를 벗어나지 않음 */
+@keyframes eqs{0%,100%{height:20%}50%{height:100%}}
 .mu-bars i:nth-child(2){animation-delay:.18s}.mu-bars i:nth-child(3){animation-delay:.36s}
 .mu-item.paused .mu-bars i{animation-play-state:paused}
 .mu-hint{text-align:center;font-size:.9cqw;opacity:.4;margin-top:.9cqw}
