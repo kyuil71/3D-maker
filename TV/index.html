@@ -239,23 +239,35 @@ button{font:inherit}
 .yt-logo{display:flex;align-items:center;gap:.8cqw;font-size:2.2cqw;font-weight:700;letter-spacing:-.02em}
 .yt-logo .ic{width:3cqw;height:3cqw;color:#ff3d3d}
 .yt-hint{font-size:1cqw;opacity:.55}
-.yt-grid{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw 1.4cqw;align-content:start;padding:.4cqw}
-.yt-card{cursor:pointer;border-radius:1.1cqw;transition:transform .18s}
-.yt-card .th{position:relative;aspect-ratio:16/9;border-radius:1.1cqw;overflow:hidden;background:#272727;display:flex;align-items:center;justify-content:center}
+#yt .yt-list{position:absolute;inset:0;padding:2cqw 2.6cqw 1.6cqw;display:flex;flex-direction:column}
+#yt.playing .yt-list{display:none}
+.yt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9cqw;padding:0 .6cqw}
+.yt-logo{display:flex;align-items:center;gap:.7cqw;font-size:1.9cqw;font-weight:700;letter-spacing:-.02em}
+.yt-logo .ic{width:2.6cqw;height:2.6cqw;color:#ff3d3d}
+/* 12개 클립이 화면을 가득 채움: 4열 × 3행 */
+.yt-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:.5cqw}
+.yt-card{cursor:pointer;display:flex;flex-direction:column;min-height:0;padding:.55cqw;border-radius:1.3cqw;transition:background .2s}
+.yt-card .th{position:relative;flex:1;min-height:0;border-radius:.9cqw;overflow:hidden;background:#272727;display:flex;align-items:center;justify-content:center}
 .yt-card .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.yt-card .th .ic{width:3.2cqw;height:3.2cqw;opacity:.8}
-.yt-card .tt{margin-top:.7cqw;font-size:1.1cqw;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.9}
-.yt-card.f{transform:scale(1.04)}
-.yt-card.f .th{box-shadow:0 0 0 .3cqw #fff}
+.yt-card .th .ic{width:3cqw;height:3cqw;opacity:.6}
+.yt-card .tx{padding:.55cqw .2cqw 0}
+.yt-card .tt{font-size:1.05cqw;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.88}
+.yt-card .au{font-size:.85cqw;opacity:.5;margin-top:.15cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 선택된 클립: 테두리 대신 클립 주변에 바탕 */
+.yt-card.f{background:rgba(255,236,214,.17)}
+.yt-card.f .tt{opacity:1;font-weight:600}
+.yt-card.f .au{opacity:.72}
 .yt-card.bad .th img{opacity:.35}
-.yt-card .bd{position:absolute;left:.6cqw;bottom:.6cqw;font-size:.85cqw;background:rgba(0,0,0,.75);padding:.2cqw .6cqw;border-radius:.5cqw}
+.yt-card .lv{position:absolute;right:.5cqw;bottom:.5cqw;font-size:.8cqw;font-weight:700;background:#e5163a;color:#fff;padding:.15cqw .55cqw;border-radius:.45cqw}
+.yt-card .bd{position:absolute;left:.5cqw;bottom:.5cqw;font-size:.8cqw;background:rgba(0,0,0,.75);padding:.15cqw .55cqw;border-radius:.45cqw}
 #yt .yt-player{position:absolute;inset:0;display:none;background:#000}
 #yt.playing .yt-player{display:block}
 #ytFrame{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
 #ytCap{position:absolute;left:0;right:0;bottom:0;padding:5cqw 3cqw 2cqw;background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:0;transition:opacity .3s}
 #ytCap.show{opacity:1}
-#ytCap .t{font-size:1.6cqw;font-weight:600}
-#ytCap .k{font-size:1cqw;opacity:.7;margin-top:.5cqw}
+#ytCap .t{font-size:1.6cqw;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 재생 방법 안내는 한 줄로 (리모컨 버튼용 .k 클래스와 겹치지 않게 이름 분리) */
+#ytCap .ytk{font-size:1cqw;opacity:.7;margin-top:.5cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .mu-panel{position:absolute;right:2.8cqw;top:2.6cqw;bottom:2.6cqw;width:31cqw;border-radius:2.8cqw;padding:2.2cqw 2cqw 1.8cqw;display:flex;flex-direction:column;
   background:linear-gradient(165deg,rgba(38,42,52,.72),rgba(14,16,21,.78));border:1px solid rgba(255,255,255,.16);
@@ -594,7 +606,7 @@ input[type=range]{width:160px;accent-color:var(--blu)}
         <div id="yt" class="layer ov">
           <div class="yt-list"><div class="yt-head"><div class="yt-logo"><span data-ic="ytplay"></span>YouTube</div><div class="yt-hint">◀ ▶ ▲ ▼ 고르기 · OK 재생 · 뒤로 = 라이브 TV</div></div><div class="yt-grid" id="ytGrid"></div></div>
           <div class="yt-player"><iframe id="ytFrame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <div id="ytCap"><div class="t" id="ytCapT"></div><div class="k">OK 재생/일시정지 · ◀ ▶ 10초 이동 · ▲ ▼ 이전/다음 영상 · 뒤로 = 목록</div></div></div>
+            <div id="ytCap"><div class="t" id="ytCapT"></div><div class="ytk">OK 재생/일시정지 · ◀ ▶ 10초 이동 · ▲ ▼ 이전/다음 영상 · 뒤로 = 목록</div></div></div>
         </div>
 
         <div id="caption" class="ov"><div class="src" id="capSrc"></div><div class="dst" id="capDst"></div><div class="tag">실시간 번역 · 영어 → 한국어 (데모)</div></div>
@@ -1391,38 +1403,29 @@ $('#homeApps').addEventListener('click', e => { const a = e.target.closest('.app
 $('#homeCards').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) goCh(+c.dataset.ch); });
 
 /* ---------------- YouTube 앱 (공식 임베드 플레이어) ---------------- */
-const YT_DEFAULT = [
-  { id:'5mTK-yPaStY', t:'Inside the Tech: Samsung Micro RGB TV' },
-  { id:'eBn0sJbmZK4', t:'안효섭이 본 삼성 CES 2026 쇼케이스' },
-  { id:'z56jwopWTE4', t:'CES 2026 · 엔터테인먼트 컴패니언 1' },
-  { id:'KfYtT_5Ko8k', t:'CES 2026 · 엔터테인먼트 컴패니언 2' },
-  { id:'awayVm7ngSo', t:'CES 2026 · 엔터테인먼트 컴패니언 3' },
-  { id:'Y48W42RnTaY', t:'CES 2026 · 케어 컴패니언' },
-  { id:'60yqkWu7CVk', t:'CES 2026 · 홈 컴패니언 1' },
-  { id:'P9NzYItvbiI', t:'CES 2026 · 홈 컴패니언 2' },
-  { id:'8veHBKBpZj0', t:'CES 2025 · Samsung Vision AI First Look' }
+const YT_LIST = [   /* 영화 예고편 6 + 음악 6 — 모두 퍼가기 허용 확인 (YouTube oEmbed) */
+  { id:'uYPbbksJxIg', t:'Oppenheimer | New Trailer', a:'Universal Pictures', g:'영화' },
+  { id:'jfKfPfyJRdk', t:'lofi hip hop radio 📚 beats to relax/study to', a:'Lofi Girl', g:'음악', live:true },
+  { id:'zSWdZVtXT7E', t:'Interstellar - Trailer', a:'Warner Bros. UK & Ireland', g:'영화' },
+  { id:'gdZLi9oWNZg', t:"BTS (방탄소년단) 'Dynamite' Official MV", a:'HYBE LABELS', g:'음악' },
+  { id:'TcMBFSGVi1c', t:"Marvel Studios' Avengers: Endgame - Official Trailer", a:'Marvel Entertainment', g:'영화' },
+  { id:'JGwWNGJdvx8', t:'Ed Sheeran - Shape of You (Official Music Video)', a:'Ed Sheeran', g:'음악' },
+  { id:'YoHD9XEInc0', t:'Inception (2010) Official Trailer', a:'Rotten Tomatoes Classic Trailers', g:'영화' },
+  { id:'OPf0YbXqDm0', t:'Mark Ronson - Uptown Funk ft. Bruno Mars', a:'MarkRonsonVEVO', g:'음악' },
+  { id:'giXco2jaZ_4', t:'Top Gun: Maverick | Official Trailer', a:'Paramount Pictures', g:'영화' },
+  { id:'4xDzrJKXOOY', t:'synthwave radio 🌌 beats to chill/game to', a:'Lofi Girl', g:'음악', live:true },
+  { id:'d9MyW72ELq0', t:'Avatar: The Way of Water | Official Trailer', a:'Avatar', g:'영화' },
+  { id:'kJQP7kiw5Fk', t:'Luis Fonsi - Despacito ft. Daddy Yankee', a:'LuisFonsiVEVO', g:'음악' }
 ];
-const YT_KEY = 'rh95.youtube.list';
-let ytList = (() => { try { const a = JSON.parse(localStorage.getItem(YT_KEY)); if (Array.isArray(a) && a.length) return a; } catch (_) {} return YT_DEFAULT.map(o => ({ ...o })); })();
-const ytSave = () => { try { localStorage.setItem(YT_KEY, JSON.stringify(ytList)); } catch (_) {} };
+const ytList = YT_LIST;
 var yt = { f:0, view:'list', cur:-1, state:-1, time:0, loaded:false, bad:{}, okT:0 };
 const YT_COLS = 4;
 const ytThumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const ytEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-function ytParse(u) {
-  u = String(u || '').trim();
-  const m = u.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/) || u.match(/^([A-Za-z0-9_-]{11})$/);
-  return m ? m[1] : null;
-}
-async function ytTitle(id) {   // 제목 가져오기 (CORS 허용 oEmbed 서비스)
-  try { const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); const j = await r.json(); return j && j.title || null; } catch (_) { return null; }
-}
-function ytItems() { return ytList.length + 2; }   // 영상들 + [링크 추가] + [기본 목록]
+function ytItems() { return ytList.length; }
 function renderYT() {
   $('#yt').classList.toggle('playing', yt.view === 'play');
-  $('#ytGrid').innerHTML = ytList.map((v, i) => `<div class="yt-card ${i === yt.f ? 'f' : ''} ${yt.bad[v.id] ? 'bad' : ''}" data-i="${i}"><div class="th">${svg('ytplay')}<img src="${ytThumb(v.id)}" alt="" loading="lazy" onerror="this.remove()">${yt.bad[v.id] ? '<span class="bd">재생 불가</span>' : ''}</div><div class="tt">${ytEsc(v.t || 'YouTube 영상')}</div></div>`).join('')
-    + `<div class="yt-card yt-act ${yt.f === ytList.length ? 'f' : ''}" data-i="${ytList.length}"><div class="th">${svg('plus')}</div><div class="tt">유튜브 링크 추가</div></div>`
-    + `<div class="yt-card yt-act ${yt.f === ytList.length + 1 ? 'f' : ''}" data-i="${ytList.length + 1}"><div class="th">${svg('back')}</div><div class="tt">기본 목록으로</div></div>`;
+  $('#ytGrid').innerHTML = ytList.map((v, i) => `<div class="yt-card ${i === yt.f ? 'f' : ''} ${yt.bad[v.id] ? 'bad' : ''}" data-i="${i}"><div class="th">${svg('ytplay')}<img src="${ytThumb(v.id)}" alt="" loading="lazy" onerror="this.remove()">${v.live ? '<span class="lv">LIVE</span>' : ''}${yt.bad[v.id] ? '<span class="bd">재생 불가</span>' : ''}</div><div class="tx"><div class="tt">${ytEsc(v.t)}</div><div class="au">${ytEsc(v.a)} · ${v.g}</div></div></div>`).join('');
   const el = $('#ytGrid').children[yt.f]; if (el) { const g = $('#ytGrid'); if (el.offsetTop < g.scrollTop) g.scrollTop = el.offsetTop - 8; else if (el.offsetTop + el.offsetHeight > g.scrollTop + g.clientHeight) g.scrollTop = el.offsetTop + el.offsetHeight - g.clientHeight + 8; }
 }
 function ytOpenList() { ytStop(); yt.view = 'list'; yt.f = Math.min(yt.f, ytItems() - 1); renderYT(); }
@@ -1446,19 +1449,7 @@ function ytNext(d) {
   toast('재생할 수 있는 영상이 없어요'); ytOpenList();
 }
 function ytToggle() { if (yt.view !== 'play') return; if (yt.state === 1) { ytCmd('pauseVideo'); toast('일시정지', 900); } else { ytCmd('playVideo'); if (!S.muted && !soundBlocked) ytCmd('unMute'); toast('재생', 900); } ytCap(); }
-async function ytAdd() {
-  const u = prompt('유튜브 영상 링크를 붙여넣으세요\n(예: https://youtu.be/... 또는 https://www.youtube.com/watch?v=...)');
-  if (u == null) return;
-  const id = ytParse(u); if (!id) { toast('유튜브 영상 링크를 찾지 못했어요'); return; }
-  if (ytList.some(v => v.id === id)) { yt.f = ytList.findIndex(v => v.id === id); renderYT(); toast('이미 목록에 있는 영상이에요'); return; }
-  ytList.unshift({ id, t:'YouTube 영상' }); delete yt.bad[id]; yt.f = 0; ytSave(); renderYT(); toast('목록 맨 앞에 추가했어요');
-  const t = await ytTitle(id); if (t) { const v = ytList.find(o => o.id === id); if (v) { v.t = t; ytSave(); renderYT(); } }
-}
-function ytSelect(i) {
-  if (i < ytList.length) return ytPlay(i);
-  if (i === ytList.length) return ytAdd();
-  ytList = YT_DEFAULT.map(o => ({ ...o })); yt.bad = {}; yt.f = 0; ytSave(); renderYT(); toast('기본 목록으로 되돌렸어요');
-}
+function ytSelect(i) { if (i < ytList.length) ytPlay(i); }
 function ytKey(k) {
   if (yt.view === 'play') {
     if (k === 'ok') return ytToggle();
