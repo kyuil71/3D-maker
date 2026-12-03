@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "videos": [
     {
       "id": "the-avengers",
@@ -99,6 +99,138 @@
       "fps": 60,
       "duration": 52.85,
       "sizeMB": 10.5
+    }
+  ],
+  "music": [
+    {
+      "id": "candlelight-and-cobblestones",
+      "title": "Candlelight and Cobblestones",
+      "file": "music/candlelight-and-cobblestones.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/candlelight-and-cobblestones.m4a",
+      "cover": "music/candlelight-and-cobblestones.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/candlelight-and-cobblestones.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 181.42,
+      "sizeMB": 2.8,
+      "coverKB": 342
+    },
+    {
+      "id": "dashboard-glow",
+      "title": "Dashboard Glow",
+      "file": "music/dashboard-glow.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/dashboard-glow.m4a",
+      "cover": "music/dashboard-glow.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/dashboard-glow.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 180.04,
+      "sizeMB": 2.8,
+      "coverKB": 125
+    },
+    {
+      "id": "found-your-gaze",
+      "title": "Found Your Gaze",
+      "file": "music/found-your-gaze.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/found-your-gaze.m4a",
+      "cover": "music/found-your-gaze.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/found-your-gaze.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 179.51,
+      "sizeMB": 2.8,
+      "coverKB": 143
+    },
+    {
+      "id": "midnight-skyline",
+      "title": "Midnight Skyline",
+      "file": "music/midnight-skyline.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/midnight-skyline.m4a",
+      "cover": "music/midnight-skyline.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/midnight-skyline.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 179.67,
+      "sizeMB": 2.8,
+      "coverKB": 90
+    },
+    {
+      "id": "painting-with-a-bolder-brush",
+      "title": "Painting With A Bolder Brush",
+      "file": "music/painting-with-a-bolder-brush.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/painting-with-a-bolder-brush.m4a",
+      "cover": "music/painting-with-a-bolder-brush.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/painting-with-a-bolder-brush.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 181.6,
+      "sizeMB": 2.8,
+      "coverKB": 197
+    },
+    {
+      "id": "peace-in-the-gray",
+      "title": "Peace in the Gray",
+      "file": "music/peace-in-the-gray.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/peace-in-the-gray.m4a",
+      "cover": "music/peace-in-the-gray.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/peace-in-the-gray.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 180.01,
+      "sizeMB": 2.8,
+      "coverKB": 120
+    },
+    {
+      "id": "the-anchor-and-the-tide",
+      "title": "The Anchor and the Tide",
+      "file": "music/the-anchor-and-the-tide.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/the-anchor-and-the-tide.m4a",
+      "cover": "music/the-anchor-and-the-tide.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/the-anchor-and-the-tide.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 179.51,
+      "sizeMB": 2.8,
+      "coverKB": 175
+    },
+    {
+      "id": "the-view-from-the-sill",
+      "title": "The View From the Sill",
+      "file": "music/the-view-from-the-sill.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/the-view-from-the-sill.m4a",
+      "cover": "music/the-view-from-the-sill.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/the-view-from-the-sill.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 180.77,
+      "sizeMB": 2.8,
+      "coverKB": 210
+    },
+    {
+      "id": "velvet-floor",
+      "title": "Velvet Floor",
+      "file": "music/velvet-floor.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/velvet-floor.m4a",
+      "cover": "music/velvet-floor.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/velvet-floor.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 179.93,
+      "sizeMB": 2.8,
+      "coverKB": 170
+    },
+    {
+      "id": "where-my-spirit-rests",
+      "title": "Where My Spirit Rests",
+      "file": "music/where-my-spirit-rests.m4a",
+      "url": "https://kyuil71.github.io/3D-maker/media/music/where-my-spirit-rests.m4a",
+      "cover": "music/where-my-spirit-rests.webp",
+      "coverUrl": "https://kyuil71.github.io/3D-maker/media/music/where-my-spirit-rests.webp",
+      "codec": "aac",
+      "bitrate": 128,
+      "duration": 181.66,
+      "sizeMB": 2.8,
+      "coverKB": 257
     }
   ]
 }
