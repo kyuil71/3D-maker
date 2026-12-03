@@ -834,8 +834,10 @@ function waitReady(v, ms) {
     const t = setTimeout(() => fin(false), ms);
   });
 }
+const isOff = () => !S.power || S.offing;   // 전원 끄는 중(애니메이션 0.26초)도 꺼진 것으로 취급
 async function safePlay(v) {
-  try { const p = v.play(); if (p && p.then) await p; return true; }
+  if (isOff()) { try { v.pause(); } catch (_) {} return false; }
+  try { const p = v.play(); if (p && p.then) await p; if (isOff()) { v.pause(); return false; } return true; }
   catch (e) {
     if (e && e.name === 'NotAllowedError') {
       soundBlocked = true; applyAudio();
@@ -925,6 +927,7 @@ function resumeTV() {
 }
 function showBuffer(on) { clearTimeout(bufT); if (on) bufT = setTimeout(() => show('#buffer', true), 500); else show('#buffer', false); }
 V.forEach(v => {
+  v.addEventListener('play', () => { if (isOff()) v.pause(); });   // 꺼진 상태에서 어떤 경로로든 재생되면 즉시 정지
   v.addEventListener('waiting', () => { if (v === V[act] && S.mode === 'tv') showBuffer(true); });
   v.addEventListener('playing', () => { if (v === V[act]) showBuffer(false); });
   v.addEventListener('error', () => { if (v === V[act] && S.power && S.mode === 'tv' && v.classList.contains('on')) tune(S.ch, { rotate:true }); });
@@ -932,7 +935,7 @@ V.forEach(v => {
 // 스톨 감시: 2초마다 확인, 10초 이상 진행이 없으면 다음 소스로 복구
 let lastT = -1, stall = 0;
 setInterval(() => {
-  if (S.power && S.mode === 'tv' && !S.userPaused && !S.noSignal) {
+  if (!isOff() && S.mode === 'tv' && !S.userPaused && !S.noSignal) {
     const v = V[act];
     if (v.paused && v.readyState >= 2 && +v.dataset.ch === S.ch && v.classList.contains('on')) safePlay(v);
     if (Math.abs(v.currentTime - lastT) < 0.01) stall++; else stall = 0;
@@ -1025,7 +1028,7 @@ function paintCard(card) {
 }
 /* 홈·AI 화면 썸네일 = 각 채널 동영상이 소리 없이 계속 재생 (화면이 열려 있을 때만, 닫히면 일시정지) */
 function syncCardVids() {   // 포커스된 카드와 양옆 3개만 재생, 나머지는 정지 화면
-  const ready = S.power && (S.mode !== 'tv' || S.noSignal || mainAhead() >= 6);   // 본 화면 영상을 먼저 받은 뒤
+  const ready = !isOff() && (S.mode !== 'tv' || S.noSignal || mainAhead() >= 6);   // 본 화면 영상을 먼저 받은 뒤
   ['#homeCards', '#aiCards'].forEach(sel => {
     const cards = [...$(sel).children], ov = $(sel).closest('.ov'), shown = !!(ov && ov.classList.contains('show'));
     let fi = cards.findIndex(c => c.classList.contains('f'));
@@ -1203,6 +1206,7 @@ setInterval(() => {
   else if (++a._loud >= 3) a._skipDone = true;
 }, 150);
 function playCur() {
+  if (isOff()) return;
   const a = stationAudio(mus.idx); a.preload = 'auto'; a._loud = 0;
   ensureCtx(); tryHook(a); applyAudio();
   if (a.readyState < 3) bridgeStart();
@@ -1583,14 +1587,15 @@ function volStep(d) {
 function powerFx(kind) { const p = $('#pfx'); p.className = ''; void p.offsetWidth; p.className = kind; }
 function togglePower() {
   if (!S.power) {
-    S.power = true; S.mode = 'tv'; S.overlay = null; S.ch = S.lastCh; S.noSignal = false;
+    S.power = true; S.offing = false; S.mode = 'tv'; S.overlay = null; S.ch = S.lastCh; S.noSignal = false;
     powerFx('on'); render(); tune(S.ch); setTimeout(showChOSD, 500);
     setTimeout(buildThumbs, 1500); setTimeout(warmMusic, 3000);
   } else {
-    S.lastCh = S.ch; tuneTok++;
+    S.lastCh = S.ch; tuneTok++; S.offing = true;
     stopMusic(); pauseTV(); voiceCancel();
     S.overlay = null; S.mode = 'tv'; powerFx('off');
-    setTimeout(() => { S.power = false; render(); }, 260);
+    setTimeout(() => { if (!S.offing) return; S.power = false; S.offing = false;
+      stopMusic(); pauseTV(); document.querySelectorAll('video.cv').forEach(v => v.pause()); render(); }, 260);
   }
 }
 function backAction() {
